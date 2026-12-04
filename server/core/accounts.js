@@ -2,7 +2,10 @@
 import { fs, path, exists, readText, writeText, splitFrontmatter, joinFrontmatter } from "./util.js";
 import { ACCOUNTS_DIR } from "./config.js";
 
-export const ACCOUNT_SUBDIRS = ["Drafts", "Published", "Ideas", "Series", "Assets", "_reference-articles", "_data"];
+export const ACCOUNT_SUBDIRS = ["Drafts", "Published", "Ideas", "Series", "Assets", "_reference-articles", "_inspiration", "_data"];
+// 蒸馏人设的两类素材：自己写过的文章（定这个号的口吻）、喜欢的作者的文章（只学写法，按作者分子目录）
+export const OWN_DIR = "_reference-articles";
+export const INSPIRATION_DIR = "_inspiration";
 const ID_RE = /^[A-Za-z][A-Za-z0-9_-]{1,39}$/;
 
 export function validAccountId(id) { return ID_RE.test(String(id || "")); }
@@ -65,7 +68,7 @@ ${fm.audience || "（读者是谁、他们关心什么、读完想得到什么�
 - 不写什么：
 
 ## 风格指南
-详细的风格规则在 \`_style-guide.md\`。把这个号的历史文章放进 \`_reference-articles/\`（一篇一个 md），在工作台「设置 → 账号」点「生成风格指南」，会自动分析生成。
+详细的风格规则在 \`_style-guide.md\`。在工作台「设置 → 账号」放几篇自己写过的文章（存进 \`_reference-articles/\`）或喜欢的作者的文章（存进 \`_inspiration/{作者}/\`），点「生成风格指南」会蒸馏出人设和写法。
 `;
 }
 
@@ -75,9 +78,12 @@ generated: false
 
 # 风格指南（还没生成）
 
-把这个号的历史文章放进同目录的 \`_reference-articles/\`（一篇一个 md，越多越准，至少 3 篇），然后在工作台「设置 → 账号」点「生成风格指南」。
+在工作台「设置 → 账号」里放素材，再点「生成风格指南」：
 
-没有历史文章的新号：先把 \`CLAUDE.md\` 里的人格、语气、内容边界写清楚，写过几篇以后再生成。
+- 自己写过的文章（存进 \`_reference-articles/\`）：定这个号的口吻，越多越准，最好 10 篇以上。
+- 喜欢的作者的文章（存进 \`_inspiration/{作者}/\`）：只学写法（结构、开头、节奏、标题），不照搬原文。
+
+两样都没有的新号：先把 \`CLAUDE.md\` 里的人格、语气、内容边界写清楚，写过几篇以后再生成。
 `;
 
 // 建账号：文件夹、子目录、_account.md、CLAUDE.md（人格）、_style-guide.md（占位）。已存在就报错，不覆盖。
@@ -112,7 +118,61 @@ export function updateAccount(base, id, input) {
   return { id };
 }
 
-// 历史文章有几篇（生成风格指南前看一眼）
-export function referenceCount(base, id) {
-  try { return fs.readdirSync(path.join(base, ACCOUNTS_DIR, id, "_reference-articles")).filter((f) => /\.(md|txt|html?)$/i.test(f)).length; } catch { return 0; }
+const ARTICLE_RE = /\.(md|txt|html?)$/i;
+const countFiles = (dir) => { try { return fs.readdirSync(dir).filter((f) => ARTICLE_RE.test(f)).length; } catch { return 0; } };
+
+// 自己的文章有几篇（生成风格指南前看一眼）
+export function referenceCount(base, id) { return countFiles(path.join(base, ACCOUNTS_DIR, id, OWN_DIR)); }
+
+// 两类素材的数量；喜欢的作者按子目录列出来
+export function materialCounts(base, id) {
+  const insp = path.join(base, ACCOUNTS_DIR, id, INSPIRATION_DIR);
+  let authors = [];
+  try { authors = fs.readdirSync(insp, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => ({ name: e.name, count: countFiles(path.join(insp, e.name)) })).filter((a) => a.count); } catch {}
+  const loose = countFiles(insp);
+  if (loose) authors.push({ name: "未署名", count: loose });
+  return { own: referenceCount(base, id), inspiration: authors.reduce((n, a) => n + a.count, 0), authors };
+}
+
+// 文件名：去掉路径和危险字符；粘贴的文字用第一行当名字
+export function materialFileName(name, text, i = 0) {
+  const clean = (x) => String(x || "").split(/[\\/]/).pop().replace(/[\\/:*?"<>|#^[\]]/g, "").replace(/\s+/g, " ").trim().replace(/^\.+/, "").slice(0, 60);
+  let n = clean(String(name || "").replace(ARTICLE_RE, ""));
+  if (!n) n = clean((String(text || "").split("\n").find((l) => l.trim()) || "").replace(/^#+\s*/, "")).slice(0, 30);
+  return `${n || `文章-${Date.now()}-${i + 1}`}.md`;
+}
+
+// 存素材：kind 是 own（自己写的）或 inspiration（喜欢的作者，author 是作者名）；返回存好的库内路径
+export function saveMaterials(base, accDir, { kind = "own", author = "", files = [], text = "" }) {
+  const sub = kind === "inspiration" ? `${INSPIRATION_DIR}/${materialFileName(author || "未署名").replace(/\.md$/, "")}` : OWN_DIR;
+  const list = [...files];
+  if (String(text || "").trim()) list.push({ name: "", content: text });
+  const saved = [];
+  list.forEach((f, i) => {
+    const content = String(f.content || "");
+    if (!content.trim()) return;
+    if (content.length > 2_000_000) throw new Error(`${f.name || "粘贴的文字"} 太大了`);
+    let rel = `${accDir}/${sub}/${materialFileName(f.name, content, i)}`;
+    if (exists(path.join(base, rel))) rel = rel.replace(/\.md$/, `-${Date.now()}.md`);
+    writeText(path.join(base, rel), content);
+    saved.push(rel);
+  });
+  return saved;
+}
+
+// 生成风格指南的提示词：自己的文章定口吻，喜欢的作者只学写法
+export function stylePrompt(acc, counts, receiptRel) {
+  const L = [];
+  L.push(`用 init-account skill 给账号 ${acc.dir}/ 蒸馏人设和写作风格。`);
+  if (counts.own) L.push(`- 自己写过的文章：${acc.dir}/${OWN_DIR}/ 下 ${counts.own} 篇（还有 _data/ 下的后台数据，如果有）。这是这个号真实的口吻，人设、语气、用词、句子长短、怎么开头收尾，都以它为准。`);
+  if (counts.inspiration) {
+    L.push(`- 喜欢的作者的文章：${acc.dir}/${INSPIRATION_DIR}/ 下 ${counts.inspiration} 篇（${counts.authors.map((a) => `${a.name} ${a.count} 篇`).join("、")}）。这些只用来学写法：结构怎么搭、开头怎么抓人、节奏怎么推、标题怎么起、怎么举例和讲故事（拆解写法时可以参考 bggg-creator-mimic 的方法）。`);
+    L.push("  规矩：风格指南里不写这些作者的名字，不摘抄他们的原句，只写成可复用的手法；不让这个号冒充他们说话。和自己文章的口吻冲突时，以自己的为准。");
+  }
+  if (!counts.own) L.push("- 这个号还没有自己的文章：人设以 CLAUDE.md 和 _account.md 里写的定位、受众为准，风格指南以学来的写法为主，开头注明「等写满 5 到 10 篇后用自己的文章重新生成」。");
+  L.push(`生成完整的 ${acc.dir}/_style-guide.md（覆盖现在的文件，frontmatter 写 generated: true、生成日期、用了几篇自己的文章和几篇参考文章），分「人设与口吻」「写法」两大块，每条规则尽量附一个从自己文章里摘的短例子。`);
+  L.push(`再对照 ${acc.dir}/CLAUDE.md：人格、语气、常用表达、不会说的话、内容边界还是空的或者和文章对不上的，补全或修正。`);
+  L.push("不要改别的账号，不要改 _account.md，不要动素材文件。");
+  L.push(`做完写一份回执到 ${receiptRel}，frontmatter 有 module: init-account、status（done/partial/failed）、outputs（改过的文件）、needs_user，正文一两句总结蒸馏出了什么。`);
+  return L.join("\n");
 }

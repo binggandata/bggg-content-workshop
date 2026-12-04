@@ -65,3 +65,27 @@ test("没装的命令行：没改过的模块换成装了的那家，改过的�
   assert.equal(mods[0].provider, "claude"); assert.equal(mods[2].provider, "codex");
   assert.deepEqual(adaptModules(mods, []), []);
 });
+
+import { saveMaterials, materialCounts, stylePrompt, materialFileName } from "../server/core/accounts.js";
+
+test("蒸馏素材：自己的文章和喜欢的作者分开放，粘贴的文字用第一行起名", () => {
+  const base = tmp();
+  createAccount(base, { id: "Lab", name: "实验室" });
+  saveMaterials(base, "01_Accounts/Lab", { kind: "own", files: [{ name: "../../旧文一.txt", content: "# 旧文一\n正文" }], text: "## 粘贴的一篇\n内容" });
+  saveMaterials(base, "01_Accounts/Lab", { kind: "inspiration", author: "某作者/../x", files: [{ name: "a.md", content: "x" }, { name: "空.md", content: "  " }] });
+  const c = materialCounts(base, "Lab");
+  assert.equal(c.own, 2); assert.equal(c.inspiration, 1);
+  assert.equal(c.authors.length, 1); assert.ok(!c.authors[0].name.includes("/"));
+  assert.ok(fs.existsSync(path.join(base, "01_Accounts/Lab/_reference-articles/旧文一.md")));
+  assert.ok(fs.existsSync(path.join(base, "01_Accounts/Lab/_reference-articles/粘贴的一篇.md")));
+  assert.equal(materialFileName("", "\n\n# 标题在这\n正文"), "标题在这.md");
+});
+
+test("蒸馏提示词：有自己的文章以它定口吻；只有参考文章时注明以后重新生成；不写作者名的规矩", () => {
+  const acc = { dir: "01_Accounts/Lab" };
+  const both = stylePrompt(acc, { own: 5, inspiration: 3, authors: [{ name: "甲", count: 3 }] }, "r.md");
+  assert.match(both, /以它为准/); assert.match(both, /只用来学写法/); assert.match(both, /不写这些作者的名字/);
+  assert.doesNotMatch(both, /还没有自己的文章/);
+  const insp = stylePrompt(acc, { own: 0, inspiration: 2, authors: [{ name: "甲", count: 2 }] }, "r.md");
+  assert.match(insp, /还没有自己的文章/);
+});

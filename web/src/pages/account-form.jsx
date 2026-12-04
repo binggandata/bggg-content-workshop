@@ -1,7 +1,7 @@
 // 新建 / 修改公众号账号的表单，首次启动向导和「设置 → 账号」共用
 import { useState, useEffect } from "preact/hooks";
 import { post, get, fail, toast } from "../api";
-import { Btn, Field, Tag } from "../ui";
+import { Btn, Field, Tag, Seg } from "../ui";
 
 const join = (v) => (Array.isArray(v) ? v.join("、") : v || "");
 const checkWords = (checks, k) => join((checks || []).flatMap((c) => c[k] || []));
@@ -59,29 +59,40 @@ export function AccountForm({ acc, onDone, onCancel, submitLabel }) {
   );
 }
 
-// 历史文章 + 生成风格指南
-export function StyleBox({ acc, onChange }) {
+// 蒸馏人设：放自己写过的文章、喜欢的作者的文章（上传或粘贴），一键生成风格指南
+export function StyleBox({ acc, onChange, intro }) {
   const [busy, setBusy] = useState(false);
-  const upload = (files) => {
-    const list = [...(files || [])].filter((x) => /\.(md|txt|html?)$/i.test(x.name));
-    if (!list.length) return toast("只收 .md、.txt、.html 文件", "err");
+  const [kind, setKind] = useState("own");
+  const [author, setAuthor] = useState("");
+  const [text, setText] = useState("");
+  const [m, setM] = useState(acc.materials || { own: acc.refs || 0, inspiration: 0, authors: [] });
+  const save = (files) => {
+    if (kind === "inspiration" && !author.trim()) return toast("先写上作者名，同一个作者的文章放在一起", "err");
     setBusy(true);
-    Promise.all(list.map((x) => x.text().then((content) => ({ name: x.name, content }))))
-      .then((files) => post("/api/account/reference", { account: acc.id, files }))
-      .then((r) => { toast(`放好了 ${r.saved.length} 篇，现在一共 ${r.refs} 篇`); onChange?.(); })
+    return Promise.all((files || []).map((x) => x.text().then((content) => ({ name: x.name, content }))))
+      .then((list) => post("/api/account/reference", { account: acc.id, kind, author, files: list, text: files ? "" : text }))
+      .then((r) => { toast(`放好了 ${r.saved.length} 篇`); setM({ own: r.own, inspiration: r.inspiration, authors: r.authors }); if (!files) setText(""); onChange?.(); })
       .catch(fail).finally(() => setBusy(false));
   };
-  const gen = () => post("/api/account/style", { account: acc.id }).then(() => toast("在后台生成了，几分钟后回来看 _style-guide.md")).catch(fail);
+  const upload = (fl) => { const list = [...(fl || [])].filter((x) => /\.(md|txt|html?)$/i.test(x.name)); if (!list.length) return toast("只收 .md、.txt、.html 文件", "err"); save(list); };
+  const gen = () => post("/api/account/style", { account: acc.id }).then(() => toast("在后台蒸馏了，几分钟后回来看 _style-guide.md 和 CLAUDE.md")).catch(fail);
+  const total = m.own + m.inspiration;
   return (
     <div class="stack gap8">
-      <div class="row gap8 wrap">
-        <span class="small">风格指南：{acc.styleReady ? <Tag tone="sage">已生成</Tag> : <Tag>还没生成</Tag>}</span>
-        <span class="small muted">历史文章 {acc.refs} 篇</span>
+      {intro && <p class="small">{intro}</p>}
+      <div class="row gap8 wrap small">
+        <span>风格指南：{acc.styleReady ? <Tag tone="sage">已生成</Tag> : <Tag>还没生成</Tag>}</span>
+        <span class="muted">我写过的 {m.own} 篇 · 喜欢的作者 {m.inspiration} 篇{m.authors?.length ? `（${m.authors.map((a) => a.name).join("、")}）` : ""}</span>
       </div>
-      <label class="small"><input type="file" multiple accept=".md,.txt,.html,.htm" disabled={busy} onChange={(e) => upload(e.target.files)} /> 放几篇这个号的历史文章（越多越准，至少 3 篇）</label>
-      <div class="row gap8">
-        <Btn small disabled={!acc.refs} onClick={gen}>{acc.styleReady ? "重新生成风格指南" : "生成风格指南"}</Btn>
-        {!acc.refs && <span class="muted small">新号没有历史文章：先在 01_Accounts/{acc.id}/CLAUDE.md 里把人格和语气写清楚，写过几篇再生成。</span>}
+      <Seg value={kind} onChange={setKind} options={[["own", "我写过的文章"], ["inspiration", "喜欢的作者的文章"]]} />
+      <p class="muted small">{kind === "own" ? "定这个号的口吻：人设、语气、用词都以它为准。越多越准，最好 10 篇以上。" : "只学写法：结构、开头、节奏、标题。不会照搬原文，也不会让这个号冒充他说话。文章只存在你自己的写作库里。"}</p>
+      {kind === "inspiration" && <input class="input input-sm" placeholder="作者名（同一个作者的放一起）" value={author} onInput={(e) => setAuthor(e.target.value)} />}
+      <label class="small"><input type="file" multiple accept=".md,.txt,.html,.htm" disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} /> 选文件（可以一次选很多篇）</label>
+      <textarea class="input" rows={4} placeholder="或者直接把一篇文章粘贴到这里" value={text} onInput={(e) => setText(e.target.value)} />
+      <div class="row gap8 wrap">
+        <Btn small disabled={busy || !text.trim()} onClick={() => save(null)}>存这篇</Btn>
+        <Btn small kind="pri" disabled={!total} onClick={gen}>{acc.styleReady ? "重新蒸馏风格指南" : "蒸馏成人设和风格指南"}</Btn>
+        {!total && <span class="muted small">两样都没有的话，先在 01_Accounts/{acc.id}/CLAUDE.md 里写清人格和语气。</span>}
       </div>
     </div>
   );

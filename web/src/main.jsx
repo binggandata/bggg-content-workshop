@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import "./styles.css";
-import { connectEvents, useStore, route, go, post, fail, toast, onMeChange, version, viewer, openFile, onArticleOpened, openArticle } from "./api";
+import { connectEvents, useStore, route, go, post, get, fail, toast, onMeChange, version, viewer, openFile, onArticleOpened, openArticle } from "./api";
 import { FileEditor } from "./editor";
 import { Modal } from "./ui";
 import { boot, loadBoot } from "./state";
@@ -15,7 +15,7 @@ import { TeamPage } from "./pages/team";
 import { Settings } from "./pages/settings";
 import { Workspace } from "./pages/workspace";
 import { QUICK } from "./quick";
-import { AccountForm, CliCheck } from "./pages/account-form";
+import { AccountForm, CliCheck, StyleBox } from "./pages/account-form";
 
 const TABS = [["home", "工作台"], ["topics", "选题"], ["articles", "稿件"], ["library", "资料"]];
 
@@ -39,8 +39,19 @@ function Setup({ b }) {
   );
 }
 
-// 首次启动第 2、3 步：看本机命令行、建第一个账号（负责人才看到，可以跳过）
+// 首次启动第 2、3、4 步：看本机命令行、建第一个账号、喂文章蒸馏人设（负责人才看到，可以跳过）
 function FirstAccount({ onSkip }) {
+  const [acc, setAcc] = useState(null);
+  const created = (r) => get("/api/settings").then((d) => setAcc(d.accounts.find((a) => a.id === r.id) || { id: r.id, name: r.id, refs: 0 })).catch(fail);
+  if (acc) return (
+    <div class="setup" style={{ maxWidth: 620 }}>
+      <h1>先让它学会你的风格</h1>
+      <div class="card">
+        <StyleBox acc={acc} intro="建议先把你之前写过的一批文章扔进来，或者放几篇你喜欢的作者的文章，蒸馏成这个号的人设和风格指南。之后写作 Agent 写出来的东西会更像你。" />
+      </div>
+      <div class="row gap8"><Btn kind="pri" onClick={() => loadBoot()}>好了，开始用</Btn><a class="small muted" onClick={() => loadBoot()}>以后再说（在「设置 → 账号」里随时可以放）</a></div>
+    </div>
+  );
   return (
     <div class="setup" style={{ maxWidth: 620 }}>
       <h1>建第一个公众号账号</h1>
@@ -48,7 +59,7 @@ function FirstAccount({ onSkip }) {
       <div class="card">
         <h4>账号</h4>
         <p class="muted small">一个公众号一个账号。建好后会生成这个号的文件夹（人格、风格指南、稿件都在里面），之后可以在「设置 → 账号」里改、再加。</p>
-        <AccountForm submitLabel="建好，开始用" onDone={() => loadBoot()} />
+        <AccountForm submitLabel="建好，下一步" onDone={created} />
       </div>
       <a class="small muted" onClick={onSkip}>先跳过，进去看看</a>
     </div>

@@ -146,6 +146,9 @@ export function Home() {
         )}
         {routed && <RouteCard r={routed.r} msg={routed.msg} onClose={() => setRouted(null)} />}
       </div>
+      {me.role === "leader" && (b.accounts || []).some((a) => !a.styleReady) && <div class="card small" style={{ maxWidth: 760, margin: "0 auto 16px" }}>
+        <b>{b.accounts.filter((a) => !a.styleReady).map((a) => a.name).join("、")}</b> 还没有风格指南。把你之前写过的一批文章，或者喜欢的作者的文章扔进来，蒸馏成人设和风格，写出来会更像你。 <a href="#/settings" onClick={() => setTimeout(() => [...document.querySelectorAll("button")].find((x) => x.textContent === "账号")?.click(), 300)}>去放文章 →</a>
+      </div>}
       {d && <div class="home-lists">
         {d.review.length > 0 && <section><h3>等我审 <span class="muted">{d.review.length}</span></h3>{d.review.map((a) => <ArticleRow key={a.dir} a={a} showWriter />)}</section>}
         <section><h3>等我处理 <span class="muted">{d.todo.length}</span></h3>{d.todo.length ? d.todo.map((a) => <ArticleRow key={a.dir} a={a} />) : <Empty>没有待开始或要改的稿件</Empty>}</section>

@@ -51,7 +51,9 @@ git clone https://github.com/binggandata/bggg-content-workshop.git
 
 第一次会装依赖、打包，一两分钟；之后秒开。浏览器会自动打开 `http://127.0.0.1:4870/`。
 
-第一次打开有三步向导：留名字 → 看本机装了哪些 AI 命令行 → 建第一个公众号账号。
+第一次打开有向导：留名字 → 看本机装了哪些 AI 命令行 → 建第一个公众号账号 → 蒸馏人设。
+
+**建议第一件事：把你之前写过的一批文章，或者喜欢的作者的文章扔进来，蒸馏成这个号的人设和风格指南。** 自己的文章定口吻（人设、语气、用词），喜欢的作者只学写法（结构、开头、节奏、标题），不照搬原文。上传文件或直接粘贴都行，之后写作 Agent 写出来的东西会更像你。
 
 写作库（放稿件的文件夹）默认在「文稿 / 文档」下的 `内容工作台`，第一次没有会自动建好。想放别处：
 
@@ -87,7 +89,7 @@ Mac 用 launchd（进程挂了几秒内自动拉起，日志在 `~/.content-work
 |---|---|
 | `_account.md` | 名称、定位、别名、提交前检查（不提哪些词、必须提哪些词） |
 | `CLAUDE.md` | 这个号的人格：以谁的身份说话、语气、内容边界 |
-| `_style-guide.md` | 风格指南：放几篇历史文章进 `_reference-articles/`，点「生成风格指南」自动分析 |
+| `_style-guide.md` | 风格指南：放自己写过的文章（`_reference-articles/`）或喜欢的作者的文章（`_inspiration/{作者}/`），点「蒸馏成人设和风格指南」自动生成 |
 | `_rules.md` | 负责人确认过的写作规则（Agent 从审稿和改稿里提炼，确认后才生效） |
 
 **公众号凭证**（AppID、AppSecret）在账号里填，只存在本机 `~/.content-workbench/secrets/wechat.env`，不进写作库、不进 git。同步草稿箱前还要在公众号后台把本机 IP 加进白名单。
@@ -112,6 +114,15 @@ CLAUDE.md / AGENTS.md       团队规范，账号地图由工作台自动维护
 `skills/` 下是 `bggg-creator-*` 一套写作技能，加 `init-account`（生成风格指南）、`learn-style`、`style-check`。启动时会链进写作库的 `.claude/skills/` 和 `.agents/skills/`，Claude Code、Codex、Antigravity 都能找到。写作库里同名的 skill 是你自己的，工作台不会覆盖。
 
 每个 skill 自带一份通用经验（`memory/LESSONS.md`，只读）；你团队自己攒的经验存在写作库 `00_Dashboard/_workbench/skill-memory/` 下，升级不丢。
+
+## 技能库：按需装别人的 skill
+
+「设置 → 技能库」有两块：
+
+- **本机已装**：扫描这台电脑上所有 skill（写作库里的、`~/.claude/skills`、`~/.codex/skills` 等），看每个来自哪里、Claude Code / Codex / Antigravity 谁能用。从技能库装的可以一键检查更新、更新、卸载；你自己放的，能认出来源的可以「和上游对比」看有没有新版本。
+- **精选库**：一份「awesome 内容创作」目录（[catalog/README.md](catalog/README.md)），收了选题、写作、去 AI 味、活人感、人设蒸馏、公众号排版、X 短文、口播脚本、配图、复盘、AI 检测等几百个开源 skill 的链接、许可证和风险标记。**只放链接，不打包别人的代码**；你点「安装」时才从 GitHub 下载到这台电脑，装到工作台数据目录（`~/.content-workbench/skills/`）再链进写作库。
+
+每个仓库的许可证不一样（有的只能非商业用、有的没写许可证），装之前看清楚。目录本身也会更新：点「从 GitHub 刷新目录」就能拿到最新的，不用升级工作台。
 
 ## 隐私
 

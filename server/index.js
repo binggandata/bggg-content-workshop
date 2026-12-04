@@ -12,7 +12,8 @@ import { deniedPath } from "./core/deny";
 import { routeIntent, classifyPrompt, parseClassify, titlePrompt, parseTitle, guessTitle, matchProject, PAGES } from "./core/route";
 import { countDoc, calibrate, RULES as WORD_RULES } from "./core/wordcount";
 import { defaultVaultPath, isVault, initVault, linkSkills, updateAccountMap } from "./core/vault";
-import { createAccount, updateAccount, referenceCount, validAccountId } from "./core/accounts";
+import { createAccount, updateAccount, referenceCount, materialCounts, saveMaterials, stylePrompt, validAccountId } from "./core/accounts";
+import * as hub from "./core/skillhub";
 
 // ---------- 启动参数 ----------
 const argv = process.argv.slice(2);
@@ -30,6 +31,8 @@ if (!isVault(base)) {
 }
 try { const l = linkSkills(base, path.join(APP, "skills")); if (l.linked.length) console.log(`内置技能已链进写作库：${l.linked.length} 个`); }
 catch (e) { console.error(`内置技能没链上（不影响启动）：${e.message}`); }
+// 从技能库装的第三方 skill（在数据目录里），换了写作库也要链过去
+try { linkSkills(base, hub.managedDir(dataDir)); } catch (e) { console.error(`技能库的 skill 没链上：${e.message}`); }
 // 公众号等凭证放在本机数据目录，skill 脚本从 CW_SECRETS_DIR 读
 process.env.CW_SECRETS_DIR = process.env.CW_SECRETS_DIR || path.join(dataDir, "secrets");
 const host = new Host({ base, dataDir });
@@ -154,7 +157,7 @@ const route = (k, fn) => { R[k] = fn; };
 route("GET /api/boot", () => {
   host.scan();
   const m = host.me();
-  return { me: m, team: host.team.list(), needsSetup: !host.team.list().length, needsMe: !m, needsAccount: !host.store.accounts.length, clis: host.availableProviders(), accounts: host.store.accounts.map((a) => ({ id: a.id, name: a.name })), statuses: STATUSES, stages: STAGES.map((s) => ({ id: s.id, name: s.name })), vault: base, version: host.manifest.version, wordRule: host.wordRule(), wordRuleSet: !!host.config.settings.wordcount_rule, wordRules: WORD_RULES };
+  return { me: m, team: host.team.list(), needsSetup: !host.team.list().length, needsMe: !m, needsAccount: !host.store.accounts.length, clis: host.availableProviders(), accounts: host.store.accounts.map((a) => ({ id: a.id, name: a.name, styleReady: !/^generated:\s*false/m.test(readText(path.join(base, a.dir, "_style-guide.md")) || "generated: false") })), statuses: STATUSES, stages: STAGES.map((s) => ({ id: s.id, name: s.name })), vault: base, version: host.manifest.version, wordRule: host.wordRule(), wordRuleSet: !!host.config.settings.wordcount_rule, wordRules: WORD_RULES };
 });
 route("POST /api/setup", (q, b) => {
   need(!host.team.list().length, "团队已经建好了");
@@ -454,7 +457,7 @@ route("GET /api/settings", () => {
     skills: host.store.installedSkills(), models: allModels(ai), ai: { default: ai.default, instructions: ai.instructions || "" }, permissions: PERMISSIONS, efforts: EFFORT_LABEL,
     cli: host.settings.cli, layoutSkills: LAYOUT_SKILLS,
     accounts: host.store.accounts.map((a) => ({ id: a.id, name: a.name, audience: a.audience || "", positioning: a.positioning || "", aliases: a.aliases || [], checks: a.checks || [],
-      wechatAlias: a.wechatAlias, wechatAuthor: a.wechatAuthor, wechatAppId: a.wechatAppId, wechatReady: a.wechatReady, refs: referenceCount(base, a.id), styleReady: a.files?.style && !/^generated:\s*false/m.test(readText(path.join(base, a.dir, "_style-guide.md")) || ""),
+      wechatAlias: a.wechatAlias, wechatAuthor: a.wechatAuthor, wechatAppId: a.wechatAppId, wechatReady: a.wechatReady, refs: referenceCount(base, a.id), materials: materialCounts(base, a.id), styleReady: a.files?.style && !/^generated:\s*false/m.test(readText(path.join(base, a.dir, "_style-guide.md")) || ""),
       layout: a.layout, ...host.store.accountRules(a.id) })),
   };
 });
@@ -516,40 +519,57 @@ route("POST /api/account/update", (q, b) => {
   afterAccountChange();
   return { ok: true };
 });
-// 历史文章：页面读成文本传过来，存进 _reference-articles/
+// 蒸馏人设的素材：自己写过的文章（kind=own）或喜欢的作者的文章（kind=inspiration + author），文件读成文本传过来，也可以直接粘贴
 route("POST /api/account/reference", (q, b) => {
   leader();
   const acc = host.store.account(b.account); need(acc, "没有这个账号");
-  const saved = [];
-  for (const f of asList(b.files)) {
-    const name = safeName(String(f.name || "").split(/[\\/]/).pop().replace(/\.(txt|html?)$/i, ".md")).replace(/^\.+/, "") || `文章-${saved.length + 1}.md`;
-    need(String(f.content || "").length < 2_000_000, `${name} 太大了`);
-    const rel = `${acc.dir}/_reference-articles/${name.endsWith(".md") ? name : name + ".md"}`;
-    writeText(path.join(base, rel), String(f.content || ""));
-    saved.push(rel);
-  }
+  const saved = saveMaterials(base, acc.dir, { kind: b.kind === "inspiration" ? "inspiration" : "own", author: b.author, files: asList(b.files), text: b.text });
+  need(saved.length, "没有内容");
   host.dirty(true);
-  return { ok: true, saved, refs: referenceCount(base, acc.id) };
+  return { ok: true, saved, refs: referenceCount(base, acc.id), ...materialCounts(base, acc.id) };
 });
-// 生成风格指南：后台跑 init-account skill
+// 生成风格指南：后台跑 init-account skill，自己的文章定口吻，喜欢的作者只学写法
 route("POST /api/account/style", (q, b) => {
   leader();
   const acc = host.store.account(b.account); need(acc, "没有这个账号");
-  need(referenceCount(base, acc.id) > 0, "先放几篇历史文章进 _reference-articles/");
+  const counts = materialCounts(base, acc.id);
+  need(counts.own + counts.inspiration > 0, "先放几篇自己写过的文章，或者喜欢的作者的文章");
   const [provider, ...rest] = String(host.aiConfig().default?.model || "claude/opus").split("/");
   const model = rest.join("/");
-  const module = { id: "init-account", name: `生成风格指南（${acc.name}）` };
+  const module = { id: "init-account", name: `蒸馏人设和风格（${acc.name}）` };
   const stamp = runStamp();
-  const prompt = [
-    `用 init-account skill 初始化账号 ${acc.dir}/：通读 _reference-articles/ 下全部历史文章（还有 _data/ 下的后台数据，如果有），`,
-    `生成完整的 ${acc.dir}/_style-guide.md（覆盖现在的占位文件，frontmatter 写 generated: true 和生成日期），`,
-    `再对照 ${acc.dir}/CLAUDE.md 和 _account.md：人格、语气、内容边界还是空的或者和文章对不上的，补全或修正 CLAUDE.md。`,
-    "不要改别的账号，不要改 _account.md。",
-    `做完写一份回执到 ${runsDir(null)}/${stamp}-${module.id}.receipt.md，frontmatter 有 module: ${module.id}、status（done/partial/failed）、outputs（改过的文件）、needs_user，正文一两句总结。`,
-  ].join("\n");
+  const prompt = stylePrompt(acc, counts, `${runsDir(null)}/${stamp}-${module.id}.receipt.md`);
   const run = host.runner.start({ project: null, module, provider, model, prompt, skill: "init-account", stamp });
   need(run, "没启动起来，看一眼「设置 → 我 → 本机命令行」");
   return { ok: true, run: run.id };
+});
+
+// ---------- 技能库：本机扫描、精选目录、按需安装、检查更新 ----------
+const BUNDLED = path.join(APP, "skills");
+let hubBusy = Promise.resolve();
+const hubLock = (fn) => { const p = hubBusy.then(fn, fn); hubBusy = p.catch(() => {}); return p; };
+const skillsChanged = () => { host.store._skillCache?.clear?.(); host.settings.capCache = {}; host.saveSettings(); host.dirty(true); };
+route("GET /api/skills/hub", () => {
+  me();
+  const catalog = hub.loadCatalog(APP, dataDir);
+  return { catalog, local: hub.scanLocal({ base, appSkills: BUNDLED, managed: hub.managedDir(dataDir), catalog }), managed: hub.listManaged(dataDir).map((s) => ({ name: s.name, ...s.source })) };
+});
+route("POST /api/skills/catalog/refresh", async () => { leader(); const c = await hub.refreshCatalog(dataDir); return { ok: true, updated: c.updated, count: c.items.length }; });
+route("POST /api/skills/inspect", (q, b) => { leader(); need(hub.validRepo(b.repo), "仓库要写成 owner/name"); return hubLock(() => hub.inspectRepo(dataDir, b.repo)); });
+route("POST /api/skills/install", (q, b) => {
+  leader(); need(hub.validRepo(b.repo), "仓库要写成 owner/name"); need(asList(b.paths).length, "选一个要装的 skill");
+  return hubLock(async () => { const done = await hub.installSkills({ dataDir, base, repo: b.repo, paths: asList(b.paths).map(String), reserved: (n) => exists(path.join(BUNDLED, n)) }); skillsChanged(); return { ok: true, installed: done }; });
+});
+route("POST /api/skills/check", (q, b) => { me(); return hubLock(async () => ({ items: await hub.checkUpdates(dataDir, asList(b.names)) })); });
+route("POST /api/skills/update", (q, b) => { leader(); return hubLock(async () => { const r = await hub.updateSkill({ dataDir, base, name: String(b.name || "") }); skillsChanged(); return { ok: true, ...r }; }); });
+route("POST /api/skills/remove", (q, b) => { leader(); const r = hub.removeSkill({ dataDir, base, name: String(b.name || "") }); skillsChanged(); return { ok: true, ...r }; });
+// 本机自己装的 skill（不是从技能库装的）和上游对比，看有没有改动或新版本
+route("POST /api/skills/compare", (q, b) => {
+  me();
+  const catalog = hub.loadCatalog(APP, dataDir);
+  const s = hub.scanLocal({ base, appSkills: BUNDLED, managed: hub.managedDir(dataDir), catalog }).find((x) => x.name === b.name);
+  need(s, "本机没有这个 skill"); need(s.catalogRepo, "精选目录里找不到它来自哪个仓库");
+  return hubLock(() => hub.compareWithUpstream({ dataDir, localDir: s.real, repo: s.catalogRepo, name: s.name }));
 });
 
 route("POST /api/settings/layout", (q, b) => {

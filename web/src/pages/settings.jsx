@@ -4,6 +4,7 @@ import { useData, useStore, post, fail, toast } from "../api";
 import { boot, loadBoot } from "../state";
 import { Btn, Field, Avatar, Seg, Tag, Empty, Modal } from "../ui";
 import { AccountForm, StyleBox, CliCheck } from "./account-form";
+import { SkillHub } from "./skill-hub";
 
 function Modules({ d, leader, reload }) {
   const set = (id, patch) => post("/api/settings/module", { id, patch }).then(() => { toast("改好了，全团队生效"); reload(); }).catch(fail);
@@ -74,7 +75,7 @@ export function Settings() {
   const c = cli || d.cli;
   return (
     <div class="page">
-      <div class="page-head"><h2>设置</h2><Seg value={tab} onChange={setTab} options={[["me", "我"], ["skills", "技能与模型"], ["accounts", "账号"], ["ai", "团队说明"]]} /></div>
+      <div class="page-head"><h2>设置</h2><Seg value={tab} onChange={setTab} options={[["me", "我"], ["skills", "技能与模型"], ["hub", "技能库"], ["accounts", "账号"], ["ai", "团队说明"]]} /></div>
       {tab === "me" && <>
         <div class="card">
           <h4>我是谁</h4>
@@ -102,6 +103,7 @@ export function Settings() {
           </div>
         </div>
       </>}
+      {tab === "hub" && <SkillHub leader={leader} />}
       {tab === "accounts" && <Accounts d={d} leader={leader} reload={reload} />}
       {tab === "ai" && <div class="card">
         <h4>团队说明</h4>

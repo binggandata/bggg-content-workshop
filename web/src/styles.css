@@ -625,3 +625,5 @@ body.no-scroll { overflow: hidden; }
 /* 竖排一组表单项（.col 是看板列，别混用） */
 .stack { display: flex; flex-direction: column; }
 .gap4 { gap: 4px; }
+a.chip { cursor: pointer; }
+.chip.on { background: var(--claysoft); border-color: transparent; color: var(--clay); }
