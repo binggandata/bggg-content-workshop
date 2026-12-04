@@ -1,0 +1,26 @@
+[Unit]
+Description=wechat-relay 公众号发布中转
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wxrelay
+Group=wxrelay
+WorkingDirectory=/opt/wechat-relay
+Environment=RELAY_HOME=/opt/wechat-relay
+Environment=RELAY_HOST=127.0.0.1
+Environment=RELAY_PORT=9440
+Environment=RELAY_PUBLIC_IP=__PUBLIC_IP__
+ExecStart=__NODE__ /opt/wechat-relay/server.mjs serve
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/wechat-relay/data
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

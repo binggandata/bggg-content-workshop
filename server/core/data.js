@@ -115,15 +115,47 @@ export class Store {
     return env;
   }
 
+  wechatEnv() {
+    const old = this.legacyWechatEnvPath();
+    return { ...this.parseEnv(old ? readText(old) : ""), ...this.parseEnv(readText(this.wechatEnvPath()) || ""), ...process.env };
+  }
+
   // AppID 不算机密，可以显示；AppSecret 只说有没有
   wechatCred(alias) {
     const pre = `WECHAT_${String(alias).toUpperCase()}_`;
-    const old = this.legacyWechatEnvPath();
-    const env = { ...this.parseEnv(old ? readText(old) : ""), ...this.parseEnv(readText(this.wechatEnvPath()) || ""), ...process.env };
+    const env = this.wechatEnv();
     return { appId: env[pre + "APP_ID"] || "", hasSecret: !!env[pre + "APP_SECRET"], secret: () => env[pre + "APP_SECRET"] || "" };
   }
 
-  wechatReady(alias) { const c = this.wechatCred(alias); return !!(c.appId && c.hasSecret); }
+  // 发布中转：WECHAT_RELAY_URL / WECHAT_RELAY_TOKEN。配了就由中转服务器调微信接口，本机不用 AppSecret，也不用进 IP 白名单
+  relayConfig() {
+    const env = this.wechatEnv();
+    const url = (env.WECHAT_RELAY_URL || "").trim().replace(/\/+$/, "");
+    const token = (env.WECHAT_RELAY_TOKEN || "").trim();
+    return { url, hasToken: !!token, ready: !!(url && token), token: () => token };
+  }
+
+  // url 传 "" 就关掉中转（两行都删）；token 传空就不动
+  setRelay(url, token) {
+    const f = this.wechatEnvPath();
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    let lines = (readText(f) || "# 微信公众号 API 凭证\n# 多账号模式：按 alias 前缀区分\n").split("\n");
+    const drop = (key) => { lines = lines.filter((l) => !new RegExp(`^\\s*${key}\\s*=`).test(l)); };
+    const put = (key, val) => {
+      const i = lines.findIndex((l) => new RegExp(`^\\s*${key}\\s*=`).test(l));
+      if (i >= 0) { lines[i] = `${key}=${val}`; return; }
+      let at = lines.findIndex((l) => /^\s*WECHAT_RELAY_/.test(l));
+      if (at < 0) { if (lines[lines.length - 1] !== "") lines.push(""); lines.push("# 发布中转（同步草稿走中转服务器）"); at = lines.length; } else at += 1;
+      lines.splice(at, 0, `${key}=${val}`);
+    };
+    url = String(url ?? "").trim().replace(/\/+$/, "");
+    if (!url) { drop("WECHAT_RELAY_URL"); drop("WECHAT_RELAY_TOKEN"); lines = lines.filter((l) => l.trim() !== "# 发布中转（同步草稿走中转服务器）"); }
+    else { put("WECHAT_RELAY_URL", url); if (token) put("WECHAT_RELAY_TOKEN", String(token).trim()); }
+    writeText(f, lines.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\n*$/, "\n"));
+    try { fs.chmodSync(f, 0o600); } catch {}
+  }
+
+  wechatReady(alias) { const c = this.wechatCred(alias); return !!(c.appId && c.hasSecret) || this.relayConfig().ready; }
 
   // 改或加 WECHAT_{ALIAS}_APP_ID / APP_SECRET；secret 传空就不动
   setWechatCred(alias, label, appId, secret) {

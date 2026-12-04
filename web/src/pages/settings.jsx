@@ -65,6 +65,38 @@ function AccountCard({ a, d, leader, reload, onEdit }) {
   );
 }
 
+// 发布中转：同步草稿走一台固定 IP 的服务器，本机不用 AppSecret，也不用把自己的 IP 加进公众号白名单
+function RelayCard({ d, reload }) {
+  const r = d.relay || {};
+  const [url, setUrl] = useState(r.url || "");
+  const [token, setToken] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState(null);
+  const dirty = url.trim().replace(/\/+$/, "") !== (r.url || "") || !!token;
+  const save = () => { setBusy(true); post("/api/settings/relay", { url, token }).then(() => { toast(url.trim() ? "存好了" : "已关掉中转，改回本机直连"); setToken(""); setRes(null); reload(); }).catch(fail).finally(() => setBusy(false)); };
+  const test = () => { setBusy(true); setRes(null); post("/api/settings/relay/test", {}).then(setRes).catch(fail).finally(() => setBusy(false)); };
+  return (
+    <div class="card">
+      <h4>公众号发布中转 {r.ready ? <Tag tone="sage">已启用</Tag> : <Tag>没启用</Tag>}</h4>
+      <p class="muted small">填了以后「同步公众号」会把文章和图片交给中转服务器，由它建草稿。这台电脑不用填 AppSecret，换网络、换 IP 也不影响。地址和令牌找负责人要。</p>
+      <div class="row gap12 wrap">
+        <Field label="中转地址"><input class="input input-sm" placeholder="https://…" value={url} onInput={(e) => setUrl(e.target.value)} /></Field>
+        <Field label="令牌" hint={r.hasToken ? "已填过，留空就不改" : "cwr_ 开头"}><input class="input input-sm" type="password" autoComplete="off" value={token} onInput={(e) => setToken(e.target.value)} /></Field>
+      </div>
+      <div class="row gap8">
+        <Btn small kind="pri" disabled={busy || !dirty || (!!url.trim() && !r.hasToken && !token)} onClick={save}>保存</Btn>
+        <Btn small disabled={busy || !r.ready || dirty} onClick={test}>{busy ? "检查中…" : "测试连接"}</Btn>
+        {r.ready && <a class="small" onClick={() => { setUrl(""); setToken(""); }}>清空（改回直连）</a>}
+      </div>
+      {res && (res.ok ? <div class="stack gap4 small" style={{ marginTop: 8 }}>
+        <div>令牌对得上：<b>{res.user}</b>，能发 {res.accounts.length} 个号</div>
+        {res.accounts.map((a) => <div key={a.alias} class="row gap8">{a.ok ? <Tag tone="sage">通</Tag> : <Tag>不通</Tag>}<b>{a.name}</b><span class="muted">{a.alias}</span>{a.error && <span class="muted">{a.error}</span>}</div>)}
+        {res.missing?.length > 0 && <div class="muted">这几个号中转上没有或你没权限，同步时会失败：{res.missing.map((m) => `${m.name}（${m.alias}）`).join("、")}</div>}
+      </div> : <p class="small" style={{ color: "var(--rose, #c55)", marginTop: 8 }}>{res.error}</p>)}
+    </div>
+  );
+}
+
 export function Settings() {
   const b = useStore(boot);
   const [d, reload] = useData("/api/settings");
@@ -89,6 +121,7 @@ export function Settings() {
           {[["claude", "Claude Code"], ["antigravity", "Gemini（agy）"], ["codex", "Codex"]].map(([k, l]) => <Field key={k} label={l}><input class="input input-sm" value={c[k] || ""} onInput={(e) => setCli({ ...c, [k]: e.target.value })} /></Field>)}
           <Btn small kind="pri" disabled={!cli} onClick={() => post("/api/settings/cli", { cli: c }).then(() => { toast("存好了"); setCli(null); reload(); }).catch(fail)}>保存</Btn>
         </div>
+        <RelayCard d={d} reload={reload} />
         <div class="card"><h4>关于</h4><p class="small">写作库：<code>{d.vault}</code></p><p class="small">本机设置：<code>{d.dataDir}/local.json</code></p></div>
       </>}
       {tab === "skills" && <>

@@ -6,7 +6,12 @@
  * 将绿色主题 HTML 文章上传到微信公众号草稿箱。
  * 自动处理：access_token、正文图片上传替换、封面图上传、草稿创建。
  *
- * 用法: bun upload.ts <input.html> [--account <alias>] [--title <text>] [--cover <path>] [--dry-run]
+ * 用法: bun upload.ts <input.html> [--account <alias>] [--title <text>] [--cover <path>] [--dry-run] [--direct]
+ *
+ * 两种模式：
+ *   中转（配了 WECHAT_RELAY_URL + WECHAT_RELAY_TOKEN 时默认走这个）：把正文和图片交给中转服务器，
+ *     由它调微信接口建草稿。本机不用 AppSecret，也不用进公众号 IP 白名单。
+ *   直连（没配中转，或传了 --direct）：本机直接调微信接口，要 AppID/AppSecret，本机出口 IP 要在白名单里。
  */
 
 import fs from "node:fs";
@@ -52,6 +57,7 @@ interface CliArgs {
   summary?: string;
   cover?: string;
   dryRun: boolean;
+  direct: boolean;
 }
 
 // ─── 常量 ───
@@ -198,9 +204,105 @@ function resolveCredentials(alias: string | undefined, startDirs: string[]): Acc
   const varName = alias ? `WECHAT_${alias.toUpperCase()}_APP_ID / WECHAT_${alias.toUpperCase()}_APP_SECRET` : "WECHAT_{ALIAS}_APP_ID / WECHAT_{ALIAS}_APP_SECRET";
   throw new Error(
     `未找到${alias ? ` ${alias} 的` : ""}公众号凭证（${varName}）。\n` +
-    `请在工作台的 设置 → 账号 里填 AppID 和 AppSecret。\n` +
+    `请在工作台的 设置 → 账号 里填 AppID 和 AppSecret；或者在 设置 → 我 里启用公众号发布中转（不用 AppSecret）。\n` +
     `（不用工作台时，也可以设成环境变量，或写进 ${path.join(secretsDir(), "wechat.env")}）`
   );
+}
+
+// ─── 发布中转 ───
+
+function relayConfig(env: Record<string, string>): { url: string; token: string } | null {
+  const url = (env.WECHAT_RELAY_URL || "").trim().replace(/\/+$/, "");
+  const token = (env.WECHAT_RELAY_TOKEN || "").trim();
+  return url && token ? { url, token } : null;
+}
+
+const MIME_BY_EXT: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp", ".bmp": "image/bmp" };
+
+// 正文里的 base64 和本地图片换成 relay-img://N，文件一起打包发给中转；超 1MB 的先在本机压一下（压不了就交给服务器压）
+async function relayPublish(opts: {
+  relay: { url: string; token: string };
+  alias: string;
+  title: string;
+  author: string;
+  digest: string;
+  content: string;
+  baseDir: string;
+  cover?: string;
+}): Promise<void> {
+  const form = new FormData();
+  let content = opts.content;
+  let n = 0;
+  const attach = async (buffer: Buffer, filename: string, mime: string): Promise<string> => {
+    const key = String(++n);
+    let buf = buffer, name = filename, type = mime;
+    if (buf.length > MAX_BODY_IMAGE_SIZE && /\.(png|jpe?g)$/i.test(name)) {
+      const c = await compressImage(buf, path.extname(name).toLowerCase());
+      if (c.buffer.length < buf.length) { buf = c.buffer; name = name.replace(/\.[^.]+$/, ".jpg"); type = c.contentType; }
+    }
+    form.append(`img_${key}`, new Blob([buf], { type }), name);
+    return `relay-img://${key}`;
+  };
+
+  // base64
+  const b64 = extractBase64Images(content);
+  for (let i = 0; i < b64.length; i++) {
+    const img = b64[i]!;
+    const ref = await attach(Buffer.from(img.data, "base64"), `inline-${i + 1}${img.ext}`, img.mimeType);
+    content = content.replace(`data:${img.mimeType};base64,${img.data}`, ref);
+  }
+
+  // 本地文件
+  const seen = new Map<string, string>();
+  const localImgRegex = /<img[^>]*\ssrc="(?!https?:\/\/|data:|relay-img:)([^"]+)"[^>]*>/g;
+  const tags = [...content.matchAll(localImgRegex)].map((m) => ({ fullTag: m[0]!, src: m[1]! }));
+  for (const { fullTag, src } of tags) {
+    const imagePath = path.resolve(opts.baseDir, decodeURI(src));
+    if (!fs.existsSync(imagePath)) { console.error(`[upload] 本地图片不存在，跳过: ${imagePath}`); continue; }
+    let ref = seen.get(imagePath);
+    if (!ref) {
+      const ext = path.extname(imagePath).toLowerCase();
+      ref = await attach(fs.readFileSync(imagePath), path.basename(imagePath), MIME_BY_EXT[ext] || "image/png");
+      seen.set(imagePath, ref);
+    }
+    content = content.replace(fullTag, fullTag.replace(`src="${src}"`, `src="${ref}"`));
+  }
+
+  if (opts.cover) {
+    const coverPath = path.resolve(opts.cover);
+    if (!fs.existsSync(coverPath)) throw new Error(`封面图不存在: ${coverPath}`);
+    const ext = path.extname(coverPath).toLowerCase();
+    form.append("cover", new Blob([fs.readFileSync(coverPath)], { type: MIME_BY_EXT[ext] || "image/png" }), path.basename(coverPath));
+  } else if (n === 0) {
+    throw new Error("无封面图。请通过 --cover 指定，或确保正文中有图片");
+  }
+
+  form.append("account", opts.alias);
+  form.append("title", opts.title);
+  form.append("content", content);
+  if (opts.author) form.append("author", opts.author);
+  if (opts.digest) form.append("digest", opts.digest);
+
+  console.error(`[upload] 走发布中转 ${opts.relay.url}，${n} 张图一起上传...`);
+  let res: Response;
+  try {
+    res = await fetch(`${opts.relay.url}/v1/drafts`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${opts.relay.token}` },
+      body: form,
+      signal: AbortSignal.timeout(10 * 60 * 1000),
+    });
+  } catch (err) {
+    const e = err as { cause?: { code?: string }; message?: string };
+    throw new Error(`连不上发布中转 ${opts.relay.url}：${e.cause?.code || e.message}。检查网络，或在工作台 设置 → 我 → 公众号发布中转 里核对地址`);
+  }
+  const data = (await res.json().catch(() => ({ success: false, error: `中转返回的不是 JSON（HTTP ${res.status}）` }))) as Record<string, any>;
+  for (const w of data.warnings || []) console.error(`[upload] ⚠️ ${w}`);
+  if (!data.success) {
+    throw new Error(`${data.error || `中转报错 HTTP ${res.status}`}${data.hint ? `\n→ ${data.hint}` : ""}`);
+  }
+  console.log(JSON.stringify({ success: true, media_id: data.media_id, title: data.title, account: data.account, via: "relay" }, null, 2));
+  console.error(`[upload] 草稿创建成功（${data.account_name || data.account}）! media_id: ${data.media_id}`);
 }
 
 // ─── 微信 API ───
@@ -552,6 +654,7 @@ function printUsage(): never {
   --summary <text>    文章摘要（128 字内）
   --cover <path>      封面图路径（默认用正文第一张图）
   --dry-run           仅解析，不上传
+  --direct            配了发布中转也强制本机直连（要 AppSecret 和 IP 白名单）
   --help              显示帮助
 `);
   process.exit(0);
@@ -562,7 +665,7 @@ function parseArgs(argv: string[]): CliArgs {
     printUsage();
   }
 
-  const args: CliArgs = { htmlPath: "", dryRun: false };
+  const args: CliArgs = { htmlPath: "", dryRun: false, direct: false };
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
@@ -578,6 +681,8 @@ function parseArgs(argv: string[]): CliArgs {
       args.cover = argv[++i];
     } else if (arg === "--dry-run") {
       args.dryRun = true;
+    } else if (arg === "--direct") {
+      args.direct = true;
     } else if (!arg.startsWith("-")) {
       args.htmlPath = arg;
     }
@@ -610,6 +715,27 @@ async function main(): Promise<void> {
   if (!title) {
     console.error("错误: 未找到标题，请通过 --title 指定");
     process.exit(1);
+  }
+
+  // 配了发布中转：不用本机凭证，交给中转服务器
+  const relay = args.direct ? null : relayConfig(loadCredentialEnv());
+  if (relay) {
+    if (!args.account) {
+      console.error("错误: 走发布中转时要用 --account 指定公众号 alias");
+      process.exit(1);
+    }
+    const info = lookupAccountInfo(args.account, [process.cwd(), baseDir]);
+    let relayDigest = args.summary || "";
+    if (relayDigest.length > 120) relayDigest = relayDigest.slice(0, 117) + "...";
+    const relayContent = extractBodyContent(rawHtml);
+    console.error(`[upload] 标题: ${title}`);
+    console.error(`[upload] 账号: ${info.name} (${args.account})`);
+    if (args.dryRun) {
+      console.log(JSON.stringify({ title, author: args.author || info.author, account: args.account, via: "relay", relay: relay.url, htmlPath, contentLength: relayContent.length, base64ImageCount: extractBase64Images(rawHtml).length }, null, 2));
+      return;
+    }
+    await relayPublish({ relay, alias: args.account, title, author: args.author || info.author, digest: relayDigest, content: relayContent, baseDir, cover: args.cover });
+    return;
   }
 
   // 解析凭证

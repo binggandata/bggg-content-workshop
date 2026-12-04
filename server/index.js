@@ -456,6 +456,7 @@ route("GET /api/settings", () => {
     modules: host.config.modules.filter((x) => !x.hidden).map((x) => ({ id: x.id, name: x.name, stage: STAGES.find((s) => s.modules.includes(x.id))?.name || "", skill: x.skill || "", provider: x.provider, model: x.model, mode: x.mode, task: x.task || "" })),
     skills: host.store.installedSkills(), models: allModels(ai), ai: { default: ai.default, instructions: ai.instructions || "" }, permissions: PERMISSIONS, efforts: EFFORT_LABEL,
     cli: host.settings.cli, layoutSkills: LAYOUT_SKILLS,
+    relay: (({ url, hasToken, ready }) => ({ url, hasToken, ready }))(host.store.relayConfig()),
     accounts: host.store.accounts.map((a) => ({ id: a.id, name: a.name, audience: a.audience || "", positioning: a.positioning || "", aliases: a.aliases || [], checks: a.checks || [],
       wechatAlias: a.wechatAlias, wechatAuthor: a.wechatAuthor, wechatAppId: a.wechatAppId, wechatReady: a.wechatReady, refs: referenceCount(base, a.id), materials: materialCounts(base, a.id), styleReady: a.files?.style && !/^generated:\s*false/m.test(readText(path.join(base, a.dir, "_style-guide.md")) || ""),
       layout: a.layout, ...host.store.accountRules(a.id) })),
@@ -474,6 +475,35 @@ route("POST /api/settings/module", (q, b) => {
   return { ok: true };
 });
 route("POST /api/settings/ai", (q, b) => { leader(); const ai = loadAi(base); if (!ai.exists) ai.default = { ...host.aiConfig().default }; if (b.default) ai.default = { ...ai.default, ...b.default }; if (b.instructions !== undefined) ai.instructions = b.instructions; saveAi(base, ai); return { ok: true }; });
+// 发布中转：每台电脑自己填（存本机 secrets/wechat.env），不分负责人和作者
+route("POST /api/settings/relay", (q, b) => {
+  me();
+  const url = String(b.url || "").trim();
+  need(!url || /^https?:\/\/[^\s/]+/i.test(url), "地址要以 https:// 开头");
+  host.store.setRelay(url, b.token || "");
+  host.scan(true);
+  return { ok: true, relay: (({ url, hasToken, ready }) => ({ url, hasToken, ready }))(host.store.relayConfig()) };
+});
+// 用填好的地址和令牌问一下中转服务器：令牌对不对、能发哪些号、每个号的白名单通不通
+route("POST /api/settings/relay/test", async () => {
+  me();
+  const r = host.store.relayConfig();
+  need(r.ready, "先填中转地址和令牌");
+  const call = async (p) => {
+    const res = await fetch(r.url + p, { headers: { Authorization: `Bearer ${r.token()}` }, signal: AbortSignal.timeout(20000) });
+    const data = await res.json().catch(() => ({ success: false, error: `HTTP ${res.status}` }));
+    return data;
+  };
+  let info;
+  try { info = await call("/v1/me"); } catch (e) { return { ok: false, error: `连不上中转服务器：${e.cause?.code || e.message}` }; }
+  if (!info.success) return { ok: false, error: info.error || "中转服务器拒绝了" };
+  const accounts = await Promise.all((info.accounts || []).map(async (a) => {
+    const c = await call(`/v1/accounts/${encodeURIComponent(a.alias)}/check`).catch((e) => ({ success: false, error: e.message }));
+    return { ...a, ok: !!c.success, error: c.success ? "" : c.hint || c.error || "" };
+  }));
+  const local = host.store.accounts.map((a) => ({ id: a.id, name: a.name, alias: String(a.wechatAlias || a.id).toUpperCase().replace(/[^A-Z0-9]/g, "_") }));
+  return { ok: true, user: info.user, ip: info.ip, accounts, missing: local.filter((l) => !accounts.some((a) => a.alias === l.alias)) };
+});
 route("POST /api/settings/cli", (q, b) => { me(); host.settings.cli = { ...host.settings.cli, ...(b.cli || {}) }; host.saveSettings(); return { ok: true }; });
 // ---------- 首次启动和账号 ----------
 // 本机装了哪些命令行、版本号（第一次打开时给负责人看）

@@ -40,7 +40,18 @@ bun {skills}/bggg-creator-html2wechat/scripts/upload.ts Pipeline/06-wechat.html 
 bun {skills}/bggg-creator-html2wechat/scripts/upload.ts Pipeline/06-wechat.html --account {alias} --dry-run
 ```
 
-## 凭证配置
+## 发布中转（团队推荐）
+
+配了 `WECHAT_RELAY_URL` 和 `WECHAT_RELAY_TOKEN`（工作台 设置 → 我 → 公众号发布中转，写进同一个 `wechat.env`）时，脚本默认走中转：把正文和图片打包发给中转服务器，由服务器调微信接口建草稿。
+
+- 本机**不需要** AppID / AppSecret，也**不用**把本机 IP 加进公众号白名单；换网络、换电脑都不影响
+- `--account` 必须传，传账号的 `wechat_alias`（大小写无所谓）
+- 输出 JSON 多一个 `"via": "relay"`；其余参数和直连一样
+- 报错原样转述给用户：令牌不对 → 找负责人要令牌；没有某号的权限 → 找负责人开；`40164` 白名单 → 是中转服务器的 IP 没进白名单，让负责人去公众号后台加，不要让作者查自己的 IP
+- `--direct` 强制本机直连（负责人自己调试用）
+- 中转服务的代码和部署在工作台仓库的 `relay/` 目录
+
+## 凭证配置（直连）
 
 凭证不放在 skill 目录里（skill 升级时整个替换）。脚本按下面的优先级找，先找到的为准：
 
@@ -65,6 +76,7 @@ bun {skills}/bggg-creator-html2wechat/scripts/upload.ts Pipeline/06-wechat.html 
 | `--summary <text>` | 文章摘要（128 字内） | 空 |
 | `--cover <path>` | 封面图（本地路径或 URL） | 正文第一张图 |
 | `--dry-run` | 仅解析，不上传 | false |
+| `--direct` | 配了中转也强制本机直连 | false |
 
 ## 工作流程
 
@@ -108,7 +120,7 @@ bun {skills}/bggg-creator-html2wechat/scripts/upload.ts Pipeline/06-wechat.html 
 
 ## 脚本位置
 
-`scripts/upload.ts` — Bun/TypeScript 脚本，自包含，无外部依赖（仅用 Bun 内置能力）。macOS、Windows、Linux 都能跑。
+`scripts/upload.ts` — TypeScript 脚本，自包含，无外部依赖。用 `bun` 跑，没装 bun 时 Node 23.6 以上也能直接 `node upload.ts ...`（Node 自带去类型）。macOS、Windows、Linux 都能跑。
 
 ## 记忆
 

@@ -48,7 +48,7 @@ export function AccountForm({ acc, onDone, onCancel, submitLabel }) {
             <Field label="AppID"><input class="input" value={f.app_id} onInput={set("app_id")} /></Field>
             <Field label="AppSecret" hint={acc?.wechatReady ? "已填过，留空就不改" : "公众号后台 → 设置与开发 → 基本配置"}><input class="input" type="password" autoComplete="off" value={f.app_secret} onInput={set("app_secret")} /></Field>
           </div>
-          <p class="muted small">凭证只存在这台电脑的工作台数据目录（secrets/wechat.env），不进写作库，也不会提交到 git。</p>
+          <p class="muted small">凭证只存在这台电脑的工作台数据目录（secrets/wechat.env），不进写作库，也不会提交到 git。在「设置 → 我」里启用了发布中转的话，AppID 和 AppSecret 不用填。</p>
         </div>
       </details>
       <div class="row gap8">
