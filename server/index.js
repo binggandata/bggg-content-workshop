@@ -583,8 +583,10 @@ route("GET /api/skills/hub", () => {
 route("POST /api/skills/catalog/refresh", async () => { leader(); const c = await hub.refreshCatalog(dataDir); return { ok: true, updated: c.updated, count: c.items.length }; });
 route("POST /api/skills/inspect", (q, b) => { leader(); need(hub.validRepo(b.repo), "仓库要写成 owner/name"); return hubLock(() => hub.inspectRepo(dataDir, b.repo)); });
 route("POST /api/skills/install", (q, b) => {
-  leader(); need(hub.validRepo(b.repo), "仓库要写成 owner/name"); need(asList(b.paths).length, "选一个要装的 skill");
-  return hubLock(async () => { const done = await hub.installSkills({ dataDir, base, repo: b.repo, paths: asList(b.paths).map(String), reserved: (n) => exists(path.join(BUNDLED, n)) }); skillsChanged(); return { ok: true, installed: done }; });
+  // skill 在仓库根目录时 path 是空字符串，不能用 asList（会把空字符串当成没选）
+  const paths = (Array.isArray(b.paths) ? b.paths : b.paths == null ? [] : [b.paths]).filter((p) => p != null).map(String);
+  leader(); need(hub.validRepo(b.repo), "仓库要写成 owner/name"); need(paths.length, "选一个要装的 skill");
+  return hubLock(async () => { const done = await hub.installSkills({ dataDir, base, repo: b.repo, paths, reserved: (n) => exists(path.join(BUNDLED, n)) }); skillsChanged(); return { ok: true, installed: done }; });
 });
 route("POST /api/skills/check", (q, b) => { me(); return hubLock(async () => ({ items: await hub.checkUpdates(dataDir, asList(b.names)) })); });
 route("POST /api/skills/update", (q, b) => { leader(); return hubLock(async () => { const r = await hub.updateSkill({ dataDir, base, name: String(b.name || "") }); skillsChanged(); return { ok: true, ...r }; }); });

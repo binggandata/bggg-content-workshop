@@ -83,3 +83,17 @@ test("从仓库装 skill、检查更新、更新时保留 .env、卸载进回收
   assert.ok(!fs.existsSync(path.join(base, ".claude/skills/alpha")));
   assert.throws(() => hub.removeSkill({ dataDir, base, name: "alpha" }), /不是从技能库装的/);
 });
+
+test("SKILL.md 在仓库根目录的 skill：path 是空字符串也能装", async () => {
+  const up = tmp("root");
+  g(up, "init", "-q", "-b", "main");
+  write(path.join(up, "SKILL.md"), "---\nname: rooty\ndescription: R\n---\n");
+  write(path.join(up, "scripts/a.js"), "1");
+  g(up, "add", "-A"); g(up, "commit", "-qm", "v1");
+  const dataDir = tmp("data2"), base = tmp("vault2");
+  const info = await hub.inspectRepo(dataDir, "owner/rooty", { url: pathToFileURL(up).href });
+  assert.deepEqual(info.skills.map((s) => [s.name, s.path]), [["rooty", ""]]);
+  await hub.installSkills({ dataDir, base, repo: "owner/rooty", paths: [""] });
+  assert.ok(fs.existsSync(path.join(base, ".claude/skills/rooty/scripts/a.js")));
+  assert.equal((await hub.checkUpdates(dataDir))[0].updatable, false);
+});
