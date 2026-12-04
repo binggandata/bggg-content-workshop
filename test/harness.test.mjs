@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { pathToFileURL } from "url";
+import { pathToFileURL, fileURLToPath } from "url";
 import { build } from "esbuild";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cw-harness-"));
 const out = path.join(tmp, "harness.mjs");
 await build({ entryPoints: [path.join(root, "server/harness.js")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "silent", external: ["electron"] });
