@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kimi K2-Thinking Open-Source Reasoning Model</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* Large decoration: K2 text only */
+    .container::before { content: none; }
+    .container::after {
+      content: 'K2'; position: absolute; font-size: 250px; font-weight: 900;
+      color: rgba(37, 99, 235, 0.06); left: -10px; top: -40px; z-index: 0; transform: rotate(-6deg);
+    }
+
+    /* Header */
+    .header { text-align: left; padding: 6px 0 8px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+    .main-title { font-size: 56px; font-weight: 900; line-height: 1; letter-spacing: -1px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* Value proposition */
+    .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 48%, rgba(255,255,255,0.6) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .value-prop::before { content: 'THINKING'; position: absolute; font-size: 180px; font-weight: 900; color: rgba(37,99,235,0.06); left: -10px; top: -40px; z-index: 0; }
+    .value-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .value-text { font-size: 15px; line-height: 1.45; color: #334155; }
+    .em { color: #2563eb; font-weight: 800; }
+    .highlight-red { color: #ef4444; font-weight: 800; }
+
+    /* Three key advantages */
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .hl-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px);
+      background: rgba(248,250,252,0.72);
+    }
+    .hl-card .num { position: absolute; font-weight: 900; font-size: 110px; opacity: 0.08; right: -6px; top: -18px; }
+    .hl-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .hl-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .hl-desc { font-size: 13px; line-height: 1.35; color: #475569; }
+    .hl-1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .hl-1 .hl-sub { color: #3b82f6; } .hl-1 .num { color: #3b82f6; }
+    .hl-2 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .hl-2 .hl-sub { color: #10b981; } .hl-2 .num { color: #10b981; }
+    .hl-3 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+    .hl-3 .hl-sub { color: #f59e0b; } .hl-3 .num { color: #f59e0b; }
+
+    /* Benchmark performance */
+    .benchmarks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .bench-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px);
+      background: rgba(255,255,255,0.66);
+    }
+    .bench-card .score-large { position: absolute; font-weight: 900; font-size: 90px; opacity: 0.08; right: -6px; top: -18px; }
+    .bench-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .bench-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+    .bench-score { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .bench-desc { font-size: 13px; line-height: 1.35; color: #475569; }
+    .bench-1 { background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(239,68,68,0.06)); }
+    .bench-1 .bench-sub { color: #ef4444; } .bench-1 .score-large { color: #ef4444; } .bench-1 .bench-score { color: #ef4444; }
+    .bench-2 { background: linear-gradient(135deg, rgba(168,85,247,0.16), rgba(168,85,247,0.06)); }
+    .bench-2 .bench-sub { color: #a855f7; } .bench-2 .score-large { color: #a855f7; } .bench-2 .bench-score { color: #a855f7; }
+    .bench-3 { background: linear-gradient(135deg, rgba(34,197,94,0.16), rgba(34,197,94,0.06)); }
+    .bench-3 .bench-sub { color: #22c55e; } .bench-3 .score-large { color: #22c55e; } .bench-3 .bench-score { color: #22c55e; }
+    .bench-4 { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+    .bench-4 .bench-sub { color: #6366f1; } .bench-4 .score-large { color: #6366f1; } .bench-4 .bench-score { color: #6366f1; }
+
+    /* Technical specs modules */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 20px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 140px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; color: #2563eb; }
+    .module-body { font-size: 14px; line-height: 1.45; color: #334155; }
+    .muted { color: #64748b; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.15), rgba(100,116,139,0.05)); }
+    .accent-purple { background: linear-gradient(135deg, rgba(168,85,247,0.16), rgba(168,85,247,0.06)); }
+
+    /* Capability grid */
+    .capabilities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; position: relative; z-index: 2; }
+    .cap { border-radius: 14px; padding: 14px; background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); position: relative; overflow: hidden; }
+    .cap .cap-icon { position: absolute; font-size: 70px; opacity: 0.08; right: -6px; top: -18px; color: #6366f1; }
+    .cap h4 { font-size: 16px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .cap p { font-size: 13px; line-height: 1.35; color: #475569; }
+
+    /* Access information */
+    .access-info { border-radius: 16px; padding: 18px; background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); position: relative; overflow: hidden; z-index: 2; }
+    .access-info::before { content: '🚀'; position: absolute; font-size: 180px; top: -40px; right: -10px; z-index: 0; opacity: 0.08; }
+    .access-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; color: #0f172a; position: relative; z-index: 2; }
+    .access-content { font-size: 14px; line-height: 1.4; color: #334155; position: relative; z-index: 2; }
+    .access-highlight { font-weight: 700; color: #10b981; }
+
+    /* Author floating badge */
+    .author-floating { position: absolute; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 999px; background: rgba(255,255,255,0.85); box-shadow: 0 12px 16px -6px rgba(0,0,0,0.15), 0 6px 8px -6px rgba(0,0,0,0.1); backdrop-filter: blur(8px); z-index: 20; }
+    .author-floating img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; }
+    .author-floating .author-text { font-size: 12px; color: #334155; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="eyebrow">MOONSHOT AI • NOV 6, 2025</div>
+      <h1 class="main-title">Kimi K2-Thinking at a Glance</h1>
+      <div class="subtitle-en">Open-Source Reasoning Model</div>
+    </header>
+
+    <!-- Value proposition -->
+    <section class="value-prop">
+      <div class="value-title">Model-as-Agent: Reason While Using Tools</div>
+      <div class="value-text">
+        Kimi K2-Thinking is a next-generation thinking agent trained under the <span class="em">Model-as-Agent</span> paradigm. It natively masters <span class="highlight-red">reasoning while using tools</span>,
+        autonomously performing up to <span class="em">300 rounds of tool calls</span> without human intervention and maintaining stable multi-turn reasoning.
+      </div>
+    </section>
+
+    <!-- Three key advantages -->
+    <section class="highlights">
+      <div class="hl-card hl-1">
+        <div class="num">01</div>
+        <div class="hl-title">Up to 300 Tool Calls</div>
+        <div class="hl-sub">AUTONOMOUS AGENT</div>
+        <div class="hl-desc">Sustained, stable multi-turn tool use without human intervention — truly agentic.</div>
+      </div>
+      <div class="hl-card hl-2">
+        <div class="num">02</div>
+        <div class="hl-title">SOTA Benchmark</div>
+        <div class="hl-sub">BENCHMARK LEADER</div>
+        <div class="hl-desc">Humanity’s Last Exam 44.9%, IMO 76.8% — leading across multiple benchmarks.</div>
+      </div>
+      <div class="hl-card hl-3">
+        <div class="num">03</div>
+        <div class="hl-title">Fully Open Source</div>
+        <div class="hl-sub">OPEN SOURCE</div>
+        <div class="hl-desc">Weights and training details fully released; commercial use supported. Available on Hugging Face.</div>
+      </div>
+    </section>
+
+    <!-- Benchmark performance -->
+    <section class="benchmarks">
+      <div class="bench-card bench-1">
+        <div class="score-large">44.9%</div>
+        <div class="bench-title">Humanity's Last Exam</div>
+        <div class="bench-sub">OPEN DOMAIN REASONING</div>
+        <div class="bench-score">SOTA</div>
+        <div class="bench-desc">Allows search, Python, and browsing tools; surpasses top models like GPT-4.5.</div>
+      </div>
+      <div class="bench-card bench-2">
+        <div class="score-large">76.8%</div>
+        <div class="bench-title">IMO</div>
+        <div class="bench-sub">INTERNATIONAL MATH OLYMPIAD</div>
+        <div class="bench-score">Highest score to date</div>
+        <div class="bench-desc">Outstanding performance on complex math reasoning tasks.</div>
+      </div>
+      <div class="bench-card bench-3">
+        <div class="score-large">97.4%</div>
+        <div class="bench-title">MATH-500</div>
+        <div class="bench-sub">MATH REASONING</div>
+        <div class="bench-score">Beats GPT-4.1</div>
+        <div class="bench-desc">GPT-4.1 scores 92.4%; notable improvement in math ability.</div>
+      </div>
+      <div class="bench-card bench-4">
+        <div class="score-large">65.8%</div>
+        <div class="bench-title">SWE-Bench</div>
+        <div class="bench-sub">SOFTWARE ENGINEERING</div>
+        <div class="bench-score">Beats GPT-4.1</div>
+        <div class="bench-desc">GPT-4.1 at 54.6%; stronger code generation and debugging.</div>
+      </div>
+    </section>
+
+    <!-- Technical specs -->
+    <section class="grid-2">
+      <div class="module accent-blue">
+        <div class="m-num">1T</div>
+        <div class="module-title">Model Architecture</div>
+        <div class="module-sub">TECHNICAL SPECS</div>
+        <div class="module-body">
+          • <span class="em">Total parameters: 1 trillion</span> (1T)<br/>
+          • <span class="em">Architecture: Mixture-of-Experts (MoE)</span><br/>
+          • Active per inference: 32B parameters<br/>
+          • Context window: 256K tokens<br/>
+          • Native INT4 quantization, up to 2× faster inference
+        </div>
+      </div>
+      <div class="module accent-slate">
+        <div class="m-num">256K</div>
+        <div class="module-title">Context Capability</div>
+        <div class="module-sub">CONTEXT</div>
+        <div class="module-body">
+          • Supports up to 256K-token context<br/>
+          • Suited for long-document analysis and codebase understanding<br/>
+          • Handles ultra-long texts (~200k characters)<br/>
+          • Maintains stability on long-context tasks
+        </div>
+      </div>
+    </section>
+
+    <!-- Core capabilities -->
+    <section class="capabilities">
+      <div class="cap">
+        <div class="cap-icon">🔍</div>
+        <h4>Agentic Search</h4>
+        <p>Autonomously performs multi-turn search,information gathering,synthesis.</p>
+      </div>
+      <div class="cap">
+        <div class="cap-icon">💻</div>
+        <h4>Agentic Coding</h4>
+        <p>HTML/React/component development; can reproduce complex projects.</p>
+      </div>
+      <div class="cap">
+        <div class="cap-icon">✍️</div>
+        <h4>Creative Writing</h4>
+        <p>Stronger rhythm, depth, and stylistic coherence.</p>
+      </div>
+    </section>
+
+    <!-- Access -->
+    <section class="access-info">
+      <div class="access-content">
+        • <span class="access-highlight">API</span>: platform.moonshot.cn, CNY 4 per 1M input tokens<br/>
+        • <span class="access-highlight">Open Source</span>: Hugging Face — moonshotai; ModelScope — moonshotai
+      </div>
+    </section>
+
+    <!-- Author floating badge -->
+    <div class="author-floating" aria-label="作者信息">
+      <img src="avatar.jpg" alt="作者头像" />
+      <div class="author-text">by X @作者名</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>识别 AI 文本：英文与中文实战信号</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #f8fafc; color: #0f172a; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+        /* 固定画布：3:4 */
+        .container {
+            width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+            border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            overflow: hidden; flex-shrink: 0;
+        }
+        /* 巨型◆标识 + 巨型装饰文本 */
+        .container::before {
+            content: '◆'; position: absolute; font-size: 380px; line-height: 1;
+            right: -50px; bottom: -70px; opacity: 0.06; z-index: 0; transform: rotate(-12deg);
+        }
+        .container::after {
+            content: 'AI?'; position: absolute; font-size: 260px; font-weight: 900;
+            color: rgba(59,130,246,0.06); left: -30px; top: -50px; z-index: 0; transform: rotate(-10deg);
+        }
+
+        /* 头部 */
+        .header { text-align: center; padding: 12px 0 6px; position: relative; z-index: 2; }
+        .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #3b82f6; margin-bottom: 8px; }
+        .main-title { font-size: 66px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; color: #0f172a; margin-bottom: 6px; }
+        .subtitle-en { font-size: 12px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+        /* 模块通用样式：无边框 + 渐变背景 + 毛玻璃 */
+        .module { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+                  backdrop-filter: blur(8px); }
+        .module-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+        .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+        .module-body { font-size: 16px; line-height: 1.45; color: #334155; }
+        .accent-blue   { background: linear-gradient(135deg, rgba(59,130,246,0.20) 0%, rgba(59,130,246,0.08) 45%, rgba(255,255,255,0.60) 100%); }
+        .accent-purple { background: linear-gradient(135deg, rgba(139,92,246,0.20) 0%, rgba(139,92,246,0.08) 45%, rgba(255,255,255,0.60) 100%); }
+        .accent-green  { background: linear-gradient(135deg, rgba(16,185,129,0.20) 0%, rgba(16,185,129,0.08) 45%, rgba(255,255,255,0.60) 100%); }
+        .accent-amber  { background: linear-gradient(135deg, rgba(245,158,11,0.20) 0%, rgba(245,158,11,0.08) 45%, rgba(255,255,255,0.60) 100%); }
+        .accent-blue   .module-sub { color: #3b82f6; }
+        .accent-purple .module-sub { color: #8b5cf6; }
+        .accent-green  .module-sub { color: #10b981; }
+        .accent-amber  .module-sub { color: #f59e0b; }
+
+        /* 网格与子块 */
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .cell { background: rgba(255,255,255,0.65); border-radius: 12px; padding: 12px; }
+        .cell h4 { font-size: 18px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+        .cell p  { font-size: 15px; line-height: 1.35; color: #475569; }
+
+        /* 巨型装饰数字 */
+        .module .m-num { position: absolute; font-size: 160px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+
+        /* 头像徽标 */
+        .avatar-badge {
+            position: absolute; top: 24px; right: 24px; display: flex; align-items: center; gap: 10px;
+            background: rgba(248,250,252,0.85); padding: 8px 12px; border-radius: 999px; z-index: 3;
+            backdrop-filter: blur(6px); pointer-events: none;
+        }
+        .avatar-badge img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+        .avatar-badge .handle { font-size: 13px; color: #334155; }
+
+        /* 标签与强调 */
+        .em { color: #2563eb; font-weight: 800; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 头像徽标 -->
+    <div class="avatar-badge">
+        <img src="avatar.jpg" alt="author avatar">
+        <div class="handle">Twitter/X @作者名</div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="eyebrow">HUMAN OR AI?</div>
+        <h1 class="main-title">一眼识别AI内容</h1>
+        <div class="subtitle-en">Reddit 场景 · 英文与中文的高频信号</div>
+    </div>
+
+    
+
+    <!-- 英文信号（五块） -->
+    <section class="module accent-blue">
+        <div class="m-num">EN</div>
+        <div class="module-title">英文：五个高频信号</div>
+        <div class="module-sub">ENGLISH PATTERNS</div>
+        <div class="grid-3">
+            <div class="cell">
+                <h4>过度完美</h4>
+                <p>几乎无拼写/语法错误；句式标准、复杂从句密集，像考试范文。</p>
+            </div>
+            <div class="cell">
+                <h4>连接词模板化</h4>
+                <p>however, moreover, therefore 等高频；固定短语反复，如 it is important to note that。</p>
+            </div>
+            <div class="cell">
+                <h4>缺少口语</h4>
+                <p>很少用缩写与俚语：don’t, it’s, kinda, gonna；语气偏正式、规整。</p>
+            </div>
+            <div class="cell">
+                <h4>内容泛泛</h4>
+                <p>举例不具体：for instance, in many countries…；事实、时间、数字稀缺，信息密度低。</p>
+            </div>
+            <div class="cell">
+                <h4>观点很安全</h4>
+                <p>常见 some people believe… it depends…；平衡且模糊，避免强结论。</p>
+            </div>
+            <div class="cell">
+                <h4>重复高级词</h4>
+                <p>consistently, significantly 等在同文多次出现；词汇与结构高度雷同。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 中文信号（七块） -->
+    <section class="module accent-purple">
+        <div class="m-num">CN</div>
+        <div class="module-title">中文：六个高频信号</div>
+        <div class="module-sub">CHINESE PATTERNS</div>
+        <div class="grid-3">
+            <div class="cell">
+                <h4>排版过度装饰</h4>
+                <p>icon/emoji 充当项目符号；视觉统一但缺乏随意感。</p>
+            </div>
+            <div class="cell">
+                <h4>结构模板化</h4>
+                <p>总分总、编号分点；每段“提出+解释+小结”格式完全一致。</p>
+            </div>
+            <div class="cell">
+                <h4>逻辑线性</h4>
+                <p>强依赖“首先/其次/最后”；几乎无跳跃与打断，像先有大纲再填字。</p>
+            </div>
+            <div class="cell">
+                <h4>比喻泛化</h4>
+                <p>类比可套任何主题，缺少具体场景、细节与数据。</p>
+            </div>
+            
+            <div class="cell">
+                <h4>情绪中性</h4>
+                <p>争议话题仅列优缺点与“理性看待”；鲜明态度缺失。</p>
+            </div>
+            <div class="cell">
+                <h4>标签式结尾</h4>
+                <p>“以上就是全部内容/希望有帮助/点赞收藏转发”等口号式总结。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 反检测写法要点（实践建议） -->
+    <section class="module accent-green">
+        <div class="m-num">TIP</div>
+        <div class="module-title">反检测写法要点（以Reddit英文为例）</div>
+        <div class="module-sub">WRITE LIKE A REAL REDDITOR</div>
+        <div class="grid-2">
+            <div class="cell">
+                <h4>讲故事</h4>
+                <p>Let me tell you a story… 适度个人经历与小细节，提高真实感。</p>
+            </div>
+            <div class="cell">
+                <h4>用俚语与缩写</h4>
+                <p>IMO, TBH, LMAO, TL;DR 等自然出现；句子允许碎片与口语化。</p>
+            </div>
+            <div class="cell">
+                <h4>允许小瑕疵</h4>
+                <p>有意保留轻微不完美：gonna, kinda, wanna；不要过度打磨到教科书级。</p>
+            </div>
+            <div class="cell">
+                <h4>情感与格式</h4>
+                <p>一人称表达、观点明确；用 斜体 或 强调 做轻量格式化。</p>
+            </div>
+        </div>
+    </section>
+
+    
+
+</div>
+</body>
+</html>

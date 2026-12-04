@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codex vs Claude Code · 迁移实践信息图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* 巨型装饰：品牌◆与 CODEX 文本 */
+    .container::before { /* 巨大◆标识 - 右下角背景层 */
+      content: '◆'; position: absolute; font-size: 440px; line-height: 1;
+      right: -60px; bottom: -140px; opacity: 0.06; z-index: 0; transform: rotate(10deg);
+      pointer-events: none;
+    }
+    .container::after { /* CODEX 巨型装饰文本 */
+      content: 'CODEX'; position: absolute; font-size: 250px; font-weight: 900;
+      color: rgba(37, 99, 235, 0.06); left: -10px; top: -38px; z-index: 0; transform: rotate(-8deg);
+    }
+
+    /* 顶部标题区 */
+    .header { text-align: left; padding: 8px 0 10px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 8px; }
+    .main-title { font-size: 66px; font-weight: 900; line-height: 1; letter-spacing: -2px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* 一句话价值主张 */
+    .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 48%, rgba(255,255,255,0.6) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .value-prop::before { content: 'WHY'; position: absolute; font-size: 200px; font-weight: 900; color: rgba(37,99,235,0.06); left: -10px; top: -40px; z-index: 0; }
+    .value-title { font-size: 28px; font-weight: 900; margin-bottom: 6px; }
+    .value-text { font-size: 16px; line-height: 1.45; color: #334155; }
+    .em { color: #2563eb; font-weight: 800; }
+
+    /* 网格与模块 */
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 20px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 140px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 24px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; color: #2563eb; }
+    .module-body { font-size: 15px; line-height: 1.45; color: #334155; }
+    .muted { color: #64748b; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.15), rgba(100,116,139,0.05)); }
+    .accent-emerald { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .accent-indigo { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+
+    /* 子块栅格 */
+    .subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chip { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 8px 10px; font-size: 12px; color: #1f2937; }
+
+    /* 代码块 */
+    .code-block { background: rgba(15,23,42,0.85); color: #e2e8f0; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .code-inline { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background: rgba(15,23,42,0.06); border-radius: 6px; padding: 1px 6px; }
+
+    /* 提醒与 CTA */
+    .cta { border-radius: 16px; padding: 18px; background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(239,68,68,0.06)); position: relative; overflow: hidden; }
+    .cta::before { content: 'NOTE'; position: absolute; font-size: 180px; font-weight: 900; color: rgba(239,68,68,0.06); left: -10px; top: -40px; }
+    .cta h3 { font-size: 22px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .cta p { font-size: 14px; line-height: 1.4; color: #334155; }
+
+    /* 视觉装饰 */
+    .vs-badge { position: absolute; right: 16px; top: 8px; font-size: 120px; font-weight: 900; color: rgba(148,163,184,0.08); pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部标题 -->
+    <header class="header">
+      <div class="eyebrow">DEV TOOLING INSIGHT</div>
+      <h1 class="main-title">Claude Code v.s. Codex</h1>
+      <div class="subtitle-en">Codex vs Claude Code · 为什么重要 · 如何迁移</div>
+    </header>
+
+    <!-- 一句话价值主张 -->
+    <section class="value-prop">
+      <div class="value-title">结论先行：把“重逻辑、少废话”的工作交给 Codex</div>
+      <div class="value-text">
+        Claude Code更擅长发散与界面组织 ，<span class="em">Codex</span> 更适合“按既有风格做最少必要改动、把复杂需求一次性跑通”
+      </div>
+    </section>
+
+    <!-- 对比 + 适用场景 -->
+    <section class="grid-2">
+      <div class="module accent-blue" style="position: relative;">
+        <div class="m-num">01</div>
+        <div class="vs-badge">VS</div>
+        <div class="module-title">差异一览：谁更适合什么</div>
+        <div class="module-sub">CODex VS CLAUDE CODE</div>
+        <div class="module-body subgrid">
+          <div>
+            <div class="chip"><strong>交互风格</strong>：Codex 简洁专业，话少更聚焦</div>
+            <div class="chip"><strong>核心优势</strong>：后端逻辑、算法实现、项目重构</div>
+            <div class="chip"><strong>改动方式</strong>：最少必要改动，精准落地</div>
+            <div class="chip"><strong>适配工作</strong>：按模块复刻风格、仅替换必要片段</div>
+          </div>
+          <div>
+            <div class="chip"><strong>交互风格</strong>：Claude 热情顺从，创意更发散</div>
+            <div class="chip"><strong>核心优势</strong>：UI/前端细节、快速修小 Bug</div>
+            <div class="chip"><strong>改动方式</strong>：可能过度优化，易牵一发而动全身</div>
+            <div class="chip"><strong>适配工作</strong>：适合迭代 UI、探索多个备选方案</div>
+          </div>
+        </div>
+      </div>
+      <div class="module accent-slate">
+        <div class="m-num">02</div>
+        <div class="module-title">为什么现在：迁移的现实动因</div>
+        <div class="module-sub">WHY NOW</div>
+        <div class="module-body">
+          在需求明确、目标清晰的工程任务中，Codex 倾向于“少说多做”，在 <span class="em">执行命令与精准修改</span> 上表现稳定；
+          当你需要“参考模块 A 实现功能 B”“只改 CSS 一处”这类刚性任务时，Codex 的行为可预期、不易走偏。
+        </div>
+      </div>
+    </section>
+
+    <!-- 入门与安装 + IDE 插件要点 -->
+    <section class="grid-2">
+      <div class="module accent-emerald">
+        <div class="m-num">03</div>
+        <div class="module-title">Codex 入门与安装</div>
+        <div class="module-sub">GET STARTED (CLI)</div>
+        <div class="module-body">
+          <div class="code-block">npm install -g @openai/codex</div>
+          <div style="height: 10px;"></div>
+          安装后在终端执行 <span class="code-inline">codex</span> 登录账号；常用指令：
+          <div style="height: 8px;"></div>
+          <div class="code-block">codex --ask-for-approval never --sandbox danger-full-access</div>
+          <div style="height: 6px;"></div>
+          <div class="code-block">codex -m gpt-5 -c model_reasoning_effort="high"</div>
+        </div>
+      </div>
+      <div class="module accent-indigo">
+        <div class="m-num">04</div>
+        <div class="module-title">IDE 插件关键位</div>
+        <div class="module-sub">USE IN EDITOR (Trae/VS Code)</div>
+        <div class="module-body">
+          在编辑器中直接使用 Codex 对话与执行任务：
+          <div class="chip" style="margin-top:8px;">模式：Chat（对话）、Agent（自动执行）、Full Access（可越界操作）</div>
+          <div class="chip">Reasoning effort：建议选 <strong>High</strong> 处理复杂任务</div>
+          <div class="chip">本地/云端：可将任务放到云端运行，适合长任务</div>
+          <div style="margin-top:10px; font-size:12px; color:#475569;">官网：
+            <a href="https://developers.openai.com/codex/ide/" target="_blank" style="color:#2563eb; text-decoration:none;">developers.openai.com/codex/ide/</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 迁移工作流 -->
+    <section class="module accent-blue" style="position: relative; z-index: 2;">
+      <div class="m-num">05</div>
+      <div class="module-title">“Codex + Claude Code”左右互搏工作流</div>
+      <div class="module-sub">MIGRATION PIPELINE</div>
+      <div class="module-body">
+        <div class="subgrid">
+          <div class="chip"><strong>1. 方案生成</strong>：Claude 先给出初稿方案</div>
+          <div class="chip"><strong>2. 方案审阅</strong>：交由 Codex 挑刺、收敛</div>
+          <div class="chip"><strong>3. 达成共识</strong>：来回讨论至可执行</div>
+          <div class="chip"><strong>4. 编码实现</strong>：Claude 编写界面与样式</div>
+          <div class="chip"><strong>5. 代码审查</strong>：Codex 做 Code Review</div>
+          <div class="chip"><strong>6. 迭代修复</strong>：循环 3-5 直至通过</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

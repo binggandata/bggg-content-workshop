@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关于 Claude Code 的 Sub‑agents：你需要知道的一切</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* 巨型装饰：品牌◆与 AGENT 文本 */
+    .container::before { /* 巨大◆标识 - 右下角背景层 */
+      content: '◆'; position: absolute; font-size: 420px; line-height: 1;
+      right: -48px; bottom: -128px; opacity: 0.06; z-index: 0; transform: rotate(12deg);
+      pointer-events: none;
+    }
+    .container::after { /* AGENT 巨型装饰文本 */
+      content: 'AGENT'; position: absolute; font-size: 240px; font-weight: 900;
+      color: rgba(37, 99, 235, 0.06); left: -12px; top: -36px; z-index: 0; transform: rotate(-6deg);
+    }
+
+    /* 顶部标题区 */
+    .header { text-align: left; padding: 6px 0 8px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+    .main-title { font-size: 56px; font-weight: 900; line-height: 1; letter-spacing: -1px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* 一句话价值主张 */
+    .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 48%, rgba(255,255,255,0.6) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .value-prop::before { content: 'WHY'; position: absolute; font-size: 200px; font-weight: 900; color: rgba(37,99,235,0.06); left: -10px; top: -40px; z-index: 0; }
+    .value-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .value-text { font-size: 15px; line-height: 1.45; color: #334155; }
+    .em { color: #2563eb; font-weight: 800; }
+
+    /* 三大核心优势 */
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .hl-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px);
+      background: rgba(248,250,252,0.72);
+    }
+    .hl-card .num { position: absolute; font-weight: 900; font-size: 110px; opacity: 0.08; right: -6px; top: -18px; }
+    .hl-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .hl-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .hl-desc { font-size: 13px; line-height: 1.35; color: #475569; }
+    .hl-1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .hl-1 .hl-sub { color: #3b82f6; } .hl-1 .num { color: #3b82f6; }
+    .hl-2 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .hl-2 .hl-sub { color: #10b981; } .hl-2 .num { color: #10b981; }
+    .hl-3 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+    .hl-3 .hl-sub { color: #f59e0b; } .hl-3 .num { color: #f59e0b; }
+
+    /* 通用模块与网格 */
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 20px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 140px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; color: #2563eb; }
+    .module-body { font-size: 14px; line-height: 1.45; color: #334155; }
+    .muted { color: #64748b; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.15), rgba(100,116,139,0.05)); }
+    .accent-indigo { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+    .accent-amber { background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(245,158,11,0.06)); }
+
+    .badge-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .badge { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 8px 10px; font-size: 12px; color: #1f2937; }
+    .tight { letter-spacing: -0.2px; }
+
+    /* 编排与步骤 */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; position: relative; z-index: 2; }
+    .step { border-radius: 14px; padding: 14px; background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); position: relative; overflow: hidden; }
+    .step .idx { position: absolute; font-size: 90px; font-weight: 900; opacity: 0.08; right: -6px; top: -18px; color: #6366f1; }
+    .step h4 { font-size: 16px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .step p { font-size: 13px; line-height: 1.35; color: #475569; }
+
+    /* 链接资源卡 */
+    .link-card a { color: #1d4ed8; text-decoration: none; font-weight: 700; }
+
+    /* CTA */
+    .cta { border-radius: 16px; padding: 18px; background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(239,68,68,0.06)); position: relative; overflow: hidden; }
+    .cta::before { content: 'NOTE'; position: absolute; font-size: 180px; font-weight: 900; color: rgba(239,68,68,0.06); left: -10px; top: -40px; }
+    .cta h3 { font-size: 22px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .cta p { font-size: 14px; line-height: 1.4; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部标题 -->
+    <header class="header">
+      <div class="eyebrow">CLAUDE CODE • SUB‑AGENTS</div>
+      <h1 class="main-title">Claude Code Sub‑agents 实践</h1>
+      <div class="subtitle-en">Roles ≠ Agents • 独立上下文 • 专属工具箱 • 可编排协作</div>
+    </header>
+
+    <!-- 一句话价值主张 -->
+    <section class="value-prop">
+      <div class="value-title">重新理解：Sub‑agent 是“独立上下文的专家”</div>
+      <div class="value-text">
+        它不是简单角色扮演，而是拥有 <span class="em">独立上下文窗口</span>、<span class="em">专属工具箱</span> 与 <span class="em">系统提示词</span> 的专家；主 Agent 像项目经理一样外包特定任务给它。
+      </div>
+    </section>
+
+    <!-- 核心优势三连 -->
+    <section class="highlights">
+      <div class="hl-card hl-1">
+        <div class="num">01</div>
+        <div class="hl-title">上下文保护</div>
+        <div class="hl-sub">CONTEXT PRESERVATION</div>
+        <div class="hl-desc">每个 Sub‑agent 拥有独立的超大上下文窗口，彼此不污染，专注完成本职工作。</div>
+      </div>
+      <div class="hl-card hl-2">
+        <div class="num">02</div>
+        <div class="hl-title">专业化能力</div>
+        <div class="hl-sub">SPECIALIZED EXPERTISE</div>
+        <div class="hl-desc">通过长 System Prompt 注入最佳实践、编码规范与团队 SOP，形成领域专家。</div>
+      </div>
+      <div class="hl-card hl-3">
+        <div class="num">03</div>
+        <div class="hl-title">可重复使用</div>
+        <div class="hl-sub">REUSABILITY</div>
+        <div class="hl-desc">把优秀 Sub‑agent 当模板库，跨项目复用，统一质量标准与工程风格。</div>
+      </div>
+    </section>
+
+    <!-- 定义方式 + 作用域 -->
+    <section class="grid-2">
+      <div class="module accent-blue">
+        <div class="m-num">04</div>
+        <div class="module-title">如何定义一个 Sub‑agent？</div>
+        <div class="module-sub">STRUCTURE</div>
+        <div class="module-body">
+          • Markdown 文件，包含两部分：<br/>
+          1) <b>YAML 配置区</b>（决定是否被主 Agent 调用）；<br/>
+          2) <b>系统提示词</b>（定义行为与标准）。
+          <div class="badge-row">
+            <div class="badge">name / description</div>
+            <div class="badge">tools / model</div>
+            <div class="badge">color / tags</div>
+          </div>
+        </div>
+      </div>
+      <div class="module accent-slate">
+        <div class="m-num">05</div>
+        <div class="module-title">存储位置与作用域</div>
+        <div class="module-sub">SCOPE</div>
+        <div class="module-body">
+          • 项目级：<span class="tight">.claude/agents/</span>（与仓库同管，团队共享，优先级更高）<br/>
+          • 用户级：<span class="tight">~/.claude/agents/</span>（个人通用工具箱，所有项目可用）
+        </div>
+      </div>
+    </section>
+
+    <!-- 编排策略：显式调用 + 文件通信 -->
+    <section class="grid-2">
+      <div class="module accent-indigo">
+        <div class="m-num">06</div>
+        <div class="module-title">放弃幻想：用显式调用</div>
+        <div class="module-sub">ORCHESTRATION</div>
+        <div class="module-body">
+          自动路由常不可靠，最稳的是显式点名：<br/>
+          <span class="em">@agent-name</span> 或 <span class="em">use agent-name ...</span>。
+          <div class="badge-row">
+            <div class="badge">避免偷懒不调用</div>
+            <div class="badge">避免选错代理</div>
+            <div class="badge">流程更可控</div>
+          </div>
+        </div>
+      </div>
+      <div class="module accent-amber">
+        <div class="m-num">07</div>
+        <div class="module-title">用“文件系统”让代理沟通</div>
+        <div class="module-sub">FILE AS BUS</div>
+        <div class="module-body">
+          共享备忘录模式（planner → coder → reviewer）：
+          <div class="steps" style="margin-top:8px; grid-template-columns: repeat(3, 1fr);">
+            <div class="step"><div class="idx">01</div><h4>@planner</h4><p>把需求拆解并写入 <b>.claude/docs/*.md</b></p></div>
+            <div class="step"><div class="idx">02</div><h4>@coder</h4><p>读取规范文件并实现代码</p></div>
+            <div class="step"><div class="idx">03</div><h4>@reviewer</h4><p>按规范校验并给出修订</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 何时不用 + 已知缺点 -->
+    <section class="grid-2">
+      <div class="module accent-slate">
+        <div class="m-num">08</div>
+        <div class="module-title">什么时候单 Agent 更好？</div>
+        <div class="module-sub">WHEN NOT TO USE</div>
+        <div class="module-body">
+          • 简单/单一任务（如小改动、正则）；<br/>
+          • 需要完整对话历史做总结/决策的任务（上下文隔离反而是负担）。
+        </div>
+      </div>
+      <div class="module accent-amber link-card">
+        <div class="m-num">09</div>
+        <div class="module-title">开箱即用的 Sub‑agents 合集</div>
+        <div class="module-sub">TEMPLATES</div>
+        <div class="module-body">
+          • VoltAgent/awesome‑claude‑code‑subagents（2.2k★）：<a href="https://github.com/VoltAgent/awesome-claude-code-subagents">GitHub</a><br/>
+          • wshobson/agents（12k★）：<a href="https://github.com/wshobson/agents">GitHub</a><br/>
+          • vanzan01/claude‑code‑sub‑agent‑collective（166★）：<a href="https://github.com/vanzan01/claude-code-sub-agent-collective">GitHub</a><br/>
+          安装：克隆到 <b>~/.claude/agents/</b> 即可使用。
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

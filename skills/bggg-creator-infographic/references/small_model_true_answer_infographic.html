@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小模型，可能才是 AI 落地的真答案</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* 巨型装饰：品牌◆与 SMALL 文本 */
+    .container::before { /* 巨大◆标识 - 右下角背景层 */
+      content: '◆'; position: absolute; font-size: 420px; line-height: 1;
+      right: -40px; bottom: -120px; opacity: 0.06; z-index: 0; transform: rotate(12deg);
+      pointer-events: none;
+    }
+    .container::after { /* SMALL 巨型装饰文本 */
+      content: 'SMALL'; position: absolute; font-size: 250px; font-weight: 900;
+      color: rgba(37, 99, 235, 0.06); left: -10px; top: -40px; z-index: 0; transform: rotate(-6deg);
+    }
+
+    /* 顶部标题区 */
+    .header { text-align: left; padding: 6px 0 8px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+    .main-title { font-size: 58px; font-weight: 900; line-height: 1; letter-spacing: -1px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* 一句话价值主张 */
+    .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 48%, rgba(255,255,255,0.6) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .value-prop::before { content: 'WHY'; position: absolute; font-size: 200px; font-weight: 900; color: rgba(37,99,235,0.06); left: -10px; top: -40px; z-index: 0; }
+    .value-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .value-text { font-size: 15px; line-height: 1.45; color: #334155; }
+    .em { color: #2563eb; font-weight: 800; }
+
+    /* 三张亮点卡：低延迟/工程价值/端侧优势 */
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .hl-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px);
+      background: rgba(248,250,252,0.72);
+    }
+    .hl-card .num { position: absolute; font-weight: 900; font-size: 110px; opacity: 0.08; right: -6px; top: -18px; }
+    .hl-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .hl-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .hl-desc { font-size: 13px; line-height: 1.35; color: #475569; }
+    .hl-1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .hl-1 .hl-sub { color: #3b82f6; } .hl-1 .num { color: #3b82f6; }
+    .hl-2 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .hl-2 .hl-sub { color: #10b981; } .hl-2 .num { color: #10b981; }
+    .hl-3 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+    .hl-3 .hl-sub { color: #f59e0b; } .hl-3 .num { color: #f59e0b; }
+
+    /* 模块与网格 */
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 20px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 140px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; color: #2563eb; }
+    .module-body { font-size: 14px; line-height: 1.45; color: #334155; }
+    .muted { color: #64748b; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.15), rgba(100,116,139,0.05)); }
+    .accent-indigo { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+
+    .badge-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .badge { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 8px 10px; font-size: 12px; color: #1f2937; }
+    .tight { letter-spacing: -0.2px; }
+
+    /* 提醒与 CTA */
+    .cta { border-radius: 16px; padding: 18px; background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(239,68,68,0.06)); position: relative; overflow: hidden; }
+    .cta::before { content: 'NOTE'; position: absolute; font-size: 180px; font-weight: 900; color: rgba(239,68,68,0.06); left: -10px; top: -40px; }
+    .cta h3 { font-size: 22px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .cta p { font-size: 14px; line-height: 1.4; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部标题 -->
+    <header class="header">
+      <div class="eyebrow">ENGINEERING PRACTICE</div>
+      <h1 class="main-title">小模型，可能才是 AI 落地的真答案</h1>
+      <div class="subtitle-en">Small Models • Low Latency • High Throughput • Edge Ready</div>
+    </header>
+
+    <!-- 一句话价值主张 -->
+    <section class="value-prop">
+      <div class="value-title">定位：做主链路“轻任务”的稳定工人</div>
+      <div class="value-text">
+        小模型不追求极致智能，而是承担 <span class="em">低延迟 / 高吞吐</span> 的工程任务：如 query 改写、语义增强、意图识别、浅层打分、<span class="tight">embedding 召回</span> 等，目标是提升系统整体排序/召回效果。
+      </div>
+    </section>
+
+    <!-- 三大亮点 -->
+    <section class="highlights">
+      <div class="hl-card hl-1">
+        <div class="num">01</div>
+        <div class="hl-title">低延迟·高吞吐</div>
+        <div class="hl-sub">MS MATTERS</div>
+        <div class="hl-desc">在千万级 QPS 的系统里，每 1ms 都与成本和体验挂钩；小模型适合并行化、流水线化的推理。</div>
+      </div>
+      <div class="hl-card hl-2">
+        <div class="num">02</div>
+        <div class="hl-title">工程价值</div>
+        <div class="hl-sub">WORKHORSE</div>
+        <div class="hl-desc">0.6B 级模型以更低显存/能耗支撑 query×item 级并发，大模型难以直接扛主链路。</div>
+      </div>
+      <div class="hl-card hl-3">
+        <div class="num">03</div>
+        <div class="hl-title">端侧与隐私</div>
+        <div class="hl-sub">EDGE READY</div>
+        <div class="hl-desc">在端侧/移动设备等本地算力与隐私受限场景，小模型可低成本本地推理与工具调用。</div>
+      </div>
+    </section>
+
+    <!-- 定位与任务清单 + 工程考量 -->
+    <section class="grid-2">
+      <div class="module accent-blue">
+        <div class="m-num">04</div>
+        <div class="module-title">小模型的定位</div>
+        <div class="module-sub">POSITIONING</div>
+        <div class="module-body">
+          核心并非复杂对话或长文本生成，而是在业务主链路承担轻量级任务：
+          <div class="badge-row">
+            <div class="badge">Query 改写</div>
+            <div class="badge">语义增强</div>
+            <div class="badge">意图识别</div>
+            <div class="badge">浅层打分</div>
+            <div class="badge">Embedding 召回</div>
+            <div class="badge">内容初筛</div>
+          </div>
+        </div>
+      </div>
+      <div class="module accent-slate">
+        <div class="m-num">05</div>
+        <div class="module-title">工程价值与实际作用</div>
+        <div class="module-sub">ENGINEERING VALUE</div>
+        <div class="module-body">
+          大模型成本与延迟难以支撑主链路；小模型可在候选级别做大规模并行推理，
+          以 <span class="em">更低显存/算力/能耗</span> 承担“工人”角色，显著改善整体链路时延与吞吐。
+        </div>
+      </div>
+    </section>
+
+    <!-- 协作范式与蒸馏 -->
+    <section class="grid-2">
+      <div class="module accent-indigo">
+        <div class="m-num">06</div>
+        <div class="module-title">Agent 时代的分工</div>
+        <div class="module-sub">MULTI-MODEL ORCHESTRATION</div>
+        <div class="module-body">
+          小模型处理路由、分类、初筛与合规把关；
+          大模型专注复杂推理与高智能需求。流水线式协作是最佳实践。
+        </div>
+      </div>
+      <div class="module accent-blue">
+        <div class="m-num">07</div>
+        <div class="module-title">微调与模型蒸馏</div>
+        <div class="module-sub">FINETUNE & DISTILL</div>
+        <div class="module-body">
+          通过大模型生成任务数据对小模型 <span class="tight">定向微调</span>，可在垂直场景中逼近大模型效果，
+          同时将推理成本降低一个数量级以上。
+        </div>
+      </div>
+    </section>
+
+    <!-- 局限与取舍 + 选型建议 -->
+    <section class="grid-2">
+      <div class="module accent-slate">
+        <div class="m-num">08</div>
+        <div class="module-title">局限与取舍</div>
+        <div class="module-sub">LIMITATIONS</div>
+        <div class="module-body">
+          • 对话智能、复杂推理与长上下文理解明显弱于大模型，指令遵循与幻觉风险更高。<br/>
+          • 高精度红线场景，小模型难以满足效果要求，需要更大模型兜底。
+        </div>
+      </div>
+      <div class="module accent-indigo" style="position: relative;">
+        <div class="m-num">09</div>
+        <div class="module-title">选型建议</div>
+        <div class="module-sub">DECISION GUIDELINES</div>
+        <div class="module-body">
+          按 <span class="em">场景→成本→性能</span> 逐级权衡：能用小模型解决的先用小模型，必要时回退到 LLM；端侧/隐私场景优先考虑本地小模型。
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

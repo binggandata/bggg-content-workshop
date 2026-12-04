@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube 上最值得关注的 32 个 AI 博主 · 信息图</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #f8fafc; color: #0f172a; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+        .container {
+            width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+            border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+        /* 背景大型装饰元素 */
+        .container::before { /* 巨大◆标识 - 品牌标识 */
+            content: '◆'; position: absolute; font-size: 380px; line-height: 1;
+            right: -60px; bottom: -120px; opacity: 0.06; z-index: 0; transform: rotate(-8deg);
+        }
+        .container::after { /* 32 巨型装饰文本 */
+            content: '32'; position: absolute; font-size: 260px; font-weight: 900;
+            color: rgba(59, 130, 246, 0.06); left: -20px; top: -40px; z-index: 0; transform: rotate(-6deg);
+        }
+
+        /* 顶部区 */
+        .brand-bar { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
+        .brand-name { font-weight: 800; letter-spacing: 0.5px; color: #1e293b; }
+        .tag-pill { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #fff;
+            background: linear-gradient(135deg,#2563eb,#6366f1); padding: 6px 10px; border-radius: 999px; backdrop-filter: blur(4px); }
+        .corner-badge { position: absolute; top: 18px; right: 18px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #fff; background: linear-gradient(135deg,#2563eb,#f59e0b); padding: 6px 10px; border-radius: 999px; z-index: 2; }
+
+        /* 头部 - 强视觉主标题 */
+        .header { text-align: left; padding: 8px 0 10px; position: relative; z-index: 2; }
+        .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+        .main-title { font-size: 38px; font-weight: 900; line-height: 1.05; letter-spacing: -1px; color: #0f172a; margin-bottom: 6px; }
+        .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+        /* 一句话价值主张 */
+        .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+            background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 45%, rgba(255,255,255,0.6) 100%);
+            backdrop-filter: blur(8px); }
+        .value-prop::before { content: 'YOUTUBE'; position: absolute; font-size: 220px; font-weight: 900; color: rgba(148,163,184,0.08);
+            right: -30px; top: -40px; z-index: 0; transform: rotate(8deg); }
+        .value-title { font-size: 30px; font-weight: 900; margin-bottom: 6px; }
+        .value-text { font-size: 16px; line-height: 1.45; color: #334155; }
+        .em { color: #2563eb; font-weight: 800; }
+
+        /* 通用模块样式 */
+        .module { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: rgba(248,250,252,0.72); backdrop-filter: blur(8px); }
+        .module .m-num { position: absolute; font-size: 150px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+        .module-title { font-size: 26px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+        .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; color: #2563eb; }
+        .module-body { font-size: 15px; line-height: 1.42; color: #334155; }
+        .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+        .accent-purple { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+        .accent-emerald { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+        .accent-amber { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+        .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.16), rgba(100,116,139,0.06)); }
+
+        /* 网格与子块 */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+        .cell { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 14px; backdrop-filter: blur(6px); position: relative; overflow: hidden; }
+        .cell h4 { font-size: 18px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+        .cell p { font-size: 13px; line-height: 1.35; color: #475569; }
+        .cell .big { position: absolute; font-size: 100px; font-weight: 900; opacity: 0.06; right: -8px; top: -18px; color: #2563eb; }
+
+        /* 芯片/标签装饰 */
+        .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .pill { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #0f172a; background: rgba(255,255,255,0.7); padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.04); }
+
+        /* 行距/字距控制 */
+        .tight { letter-spacing: -0.2px; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+
+    <div class="header">
+        <h1 class="main-title">YouTube 上最值得关注的 32 个 AI 博主</h1>
+        <div class="eyebrow">FOLLOW BUILDERS, NOT INFLUENCERS</div>
+        
+    </div>
+
+    
+
+    <!-- 01 一线 Builder 名单 -->
+    <section class="module accent-blue">
+        <div class="module-title">一线 Builder 名单（直通产品负责人）</div>
+        <div class="module-sub">TOP BUILDERS</div>
+        <div class="module-body">
+            这是最直接的信息源，他们正在构建未来：@Kevin Weil、@Christopher Petregal、@Nan Yu、@Raiza Martin、@Josh Woodward、@Amanda Askell。
+            从产品发布、策略与落地细节中，理解 AI 如何真正改变产品与组织。
+        </div>
+    </section>
+
+    <!-- 02 官方频道 -->
+    <section class="module accent-emerald">
+        <div class="module-title">官方频道：准确发布与技术更新</div>
+        <div class="module-sub">OFFICIAL SOURCES</div>
+        <div class="module-body">
+            产品发布、模型更新与生态说明的首发之地，适合建立<span class="em">权威信息源</span>
+            <div class="pill-row">
+                <span class="pill">@OpenAI</span>
+                <span class="pill">@Anthropic</span>
+                <span class="pill">@DeepMind · Podcast</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03 顶级访谈播客（四个子块网格） -->
+    <section class="module accent-purple">
+        <div class="module-title">顶级访谈播客：多维度看 AI</div>
+        <div class="module-sub">PODCAST LANDSCAPE</div>
+        <div class="grid">
+            <div class="cell">
+                <div class="big">VC</div>
+                <h4>创投与产品视角</h4>
+                <p>从产品管理与创业实践看 AI 的路径与价值，如 @Lenny's Podcast、@Peter Yang、@AI and I (by Every)。</p>
+            </div>
+            <div class="cell">
+                <div class="big">CAP</div>
+                <h4>投资机构视角</h4>
+                <p>机构对赛道、估值与趋势的判断，如 RedPoint 的 @Unsupervised Learning、Sequoia 的 @Training Data、SPC 的 @Minus One、a16z 的 @AI+a16z。</p>
+            </div>
+            <div class="cell">
+                <div class="big">TECH</div>
+                <h4>技术与深度访谈</h4>
+                <p>拆解方法与系统，如 @No Priors、@Latent Space、@Lex Fridman、@Dwarkesh Podcast。</p>
+            </div>
+            <div class="cell">
+                <div class="big">NEWS</div>
+                <h4>资讯与创业</h4>
+                <p>每日信息与创业思考，连接行业风向与行动，如 @The AI Daily Brief、YC 的 @Lightcone Podcast。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 04 权威大会演讲 -->
+    <section class="module accent-slate">
+        <div class="module-title">权威大会演讲：把握行业风向</div>
+        <div class="module-sub">CONFERENCE TALKS</div>
+        <div class="module-body">
+            作为宏观趋势与技术落地的风向标，系统理解生态与实践路径。
+            <div class="pill-row">
+                <span class="pill">@YC Startup School</span>
+                <span class="pill">@AI Engineers World Fair</span>
+                <span class="pill">@Sequoia AI Ascent</span>
+                <span class="pill">@Stripe Sessions</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05 实战教程与技术大师（双子块网格） -->
+    <section class="module accent-amber">
+        <div class="module-title">实战教程与技术大师</div>
+        <div class="module-sub">PRACTICAL & MASTERS</div>
+        <div class="grid">
+            <div class="cell">
+                <div class="big">TOOLS</div>
+                <h4>AI 工具应用</h4>
+                <p>快速形成可复用的能力栈，如 @Riley Brown、@Greg Isenberg、@Ras Mic、@Mckay Wrigley。</p>
+            </div>
+            <div class="cell">
+                <div class="big">DL</div>
+                <h4>技术大师</h4>
+                <p>深度学习与系统思维的权威视角，重建对方法与架构的理解，如 @Andrej Karpathy。</p>
+            </div>
+        </div>
+    </section>
+
+    
+</div>
+</body>
+</html>

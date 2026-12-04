@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPT-5 Codex 满血指南 - 信息图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      overflow: hidden;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4;
+      background: #ffffff;
+      position: relative;
+      border-radius: 16px;
+      padding: 30px;
+      display: flex; flex-direction: column; gap: 18px;
+      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.12);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* 大型装饰元素与品牌标识 */
+    .container::before {
+      content: 'CODEX';
+      position: absolute; inset: auto auto -10px -10px;
+      font-size: 260px; font-weight: 900; letter-spacing: -8px;
+      color: rgba(30, 64, 175, 0.06);
+      transform: rotate(-8deg);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .container::after { /* 巨大◆品牌标识 */
+      content: '◆';
+      position: absolute; top: -60px; right: -40px;
+      font-size: 460px; line-height: 1;
+      opacity: 0.06; filter: saturate(110%);
+      z-index: 0; pointer-events: none;
+    }
+
+    /* 头部 */
+    .header { text-align: center; padding: 10px 0 20px; position: relative; z-index: 2; }
+    .eyebrow {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: #3b82f6; font-weight: 700; margin-bottom: 8px;
+    }
+    .main-title { font-size: 66px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; }
+    .subtitle { font-size: 18px; color: #475569; margin-top: 10px; }
+    .subtitle .en { font-size: 11px; color: #94a3b8; letter-spacing: 1.2px; text-transform: uppercase; }
+
+    /* 模块基础样式 */
+    .modules { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; }
+    .module {
+      position: relative; border-radius: 14px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(59, 130, 246, 0.06));
+    }
+    .module.alt { background: linear-gradient(135deg, rgba(234, 88, 12, 0.18), rgba(234, 88, 12, 0.06)); }
+    .module.neutral { background: linear-gradient(135deg, rgba(148, 163, 184, 0.18), rgba(148, 163, 184, 0.06)); }
+    .module.green { background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(16, 185, 129, 0.06)); }
+
+    .module::before { /* 大号淡化编号/标签 */
+      content: attr(data-deco);
+      position: absolute; top: -18px; right: -8px; font-weight: 900;
+      font-size: 120px; color: rgba(15, 23, 42, 0.07);
+      pointer-events: none; z-index: 0;
+    }
+
+    .module .title { font-size: 26px; font-weight: 900; margin-bottom: 6px; position: relative; z-index: 2; }
+    .module .eyelabel { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; position: relative; z-index: 2; color: #3b82f6; }
+    .module.alt .eyelabel { color: #ef4444; }
+    .module.green .eyelabel { color: #10b981; }
+    .module.neutral .eyelabel { color: #64748b; }
+    .module .content { font-size: 16px; line-height: 1.45; color: #334155; position: relative; z-index: 2; }
+
+    /* 毛玻璃标签与代码块 */
+    .badge, .code {
+      position: relative; display: inline-block; border-radius: 10px; padding: 8px 12px; margin-top: 10px;
+      background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(8px);
+      /* 移除边框，改用柔和阴影塑形 */
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.06), 0 2px 8px rgba(2, 6, 23, 0.04);
+      color: #0f172a; font-size: 13px;
+    }
+    .code { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: pre-wrap; line-height: 1.45; font-size: 13px; }
+
+    /* 顶部摘要模块（跨两列） */
+    .summary {
+      grid-column: 1 / -1; border-radius: 14px; padding: 22px; position: relative; overflow: hidden;
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(234, 179, 8, 0.06));
+    }
+    .summary::before {
+      content: '5'; position: absolute; top: -22px; right: -6px; font-size: 140px; font-weight: 900; color: rgba(234, 179, 8, 0.10);
+    }
+    .summary .title { font-size: 30px; font-weight: 900; margin-bottom: 6px; }
+    .summary .eyelabel { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; color: #d97706; }
+    .summary .content { font-size: 16px; line-height: 1.45; color: #334155; }
+
+    /* 底部注记区（跨两列） */
+    .footer-note {
+      grid-column: 1 / -1; background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(59, 130, 246, 0.04)); border-radius: 12px; padding: 14px 16px; color: #475569;
+      display: flex; align-items: center; gap: 10px; font-size: 14px;
+      /* 移除边框，采用毛玻璃与阴影 */
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.06), 0 2px 8px rgba(2, 6, 23, 0.04);
+    }
+    .footer-note .dot { width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; opacity: 0.6; }
+    .link { color: #2563eb; text-decoration: none; border-bottom: 1px dashed rgba(37, 99, 235, 0.4); }
+
+    /* 细节微调 */
+    .muted { color: #64748b; font-size: 13px; }
+    .em { color: #ef4444; font-weight: 800; }
+    .accent { color: #3b82f6; font-weight: 700; }
+    .ok { color: #10b981; font-weight: 700; }
+    .warn { color: #e11d48; font-weight: 800; }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="eyebrow">CODING AGENT • GPT‑5 CODEX</div>
+      <h1 class="main-title">用上满血的 GPT‑5 Codex</h1>
+      <div class="subtitle">从配置到实战，一图掌握 <span class="en">— Codex quick primer</span></div>
+    </header>
+
+    <section class="modules">
+      <!-- 摘要：选择最有信息密度的结论，避免拥挤 -->
+      <div class="summary">
+        <div class="title">结论速览：能力与短板</div>
+        <div class="eyelabel">overview</div>
+        <div class="content">
+          <p><span class="accent">性能</span>：简单任务 <span class="em">节省 ~93.7% token</span>；复杂任务可投入更长思考时间，整体效率更高。</p>
+          <p><span class="accent">前端原创</span>：极短提示即可产出可玩的像素风 RPG / 贪吃蛇 / 交互网站 / 可视化动画，且易于快速迭代。</p>
+          <p><span class="accent">图→码</span>：由手绘或界面草图，直出响应式 HTML/CSS/JS 并带合适动效。</p>
+          <p><span class="accent">工程重构</span>：可把简单 HTML 一次性升级为 Next.js 等现代框架，跨文件/模块改造稳定。</p>
+          <p class="muted"><span class="warn">短板</span>：物理/动作一致性仍需明确约束与人工校正（如火柴人动作、物理演示）。</p>
+        </div>
+      </div>
+
+      <!-- 满血配置 -->
+      <div class="module" data-deco="01">
+        <div class="title">满血配置，一键开打</div>
+        <div class="eyelabel">setup</div>
+        <div class="content">
+          <div class="code">codex -m gpt-5-codex \
+  -c model_reasoning_effort="high" \
+  -c model_reasoning_summary_format=experimental \
+  --search --dangerously-bypass-approvals-and-sandbox</div>
+          <div class="badge">要点：高强度推理 + 结构化总结 + 搜索 + 免审批</div>
+        </div>
+      </div>
+
+      <!-- MCP 配置 -->
+      <div class="module alt" data-deco="02">
+        <div class="title">MCP 配置（Context7为例）</div>
+        <div class="eyelabel">tools</div>
+        <div class="content">
+          <p>Codex 使用 <span class="accent">config.toml</span>（区别于某些工具采用的 JSON）。</p>
+          <div class="code">[mcp_servers.Context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp@latest"]</div>
+          <p class="muted">进入 Codex 后可用 <span class="accent">/mcp</span> 验证是否就绪。</p>
+        </div>
+      </div>
+
+      <!-- Agents.md 要点 -->
+      <div class="module neutral" data-deco="03">
+        <div class="title">Agents.md：给 AI 看的项目说明</div>
+        <div class="eyelabel">rules</div>
+        <div class="content">
+          <p>用于把 AI 定义为领域专家，建议包含：</p>
+          <p>• 项目概述与目标 • 开发环境与命令 • 代码风格（如 TypeScript 严格模式） • 提交流程（Conventional Commits）</p>
+          <div class="badge">提示：新功能尽量附单元测试，避免直接改动产物目录。</div>
+        </div>
+      </div>
+
+      <!-- 学习系统提示词（第五个技巧） -->
+      <div class="module" data-deco="04">
+        <div class="title">学习系统提示词</div>
+        <div class="eyelabel">prompt</div>
+        <div class="content">
+          <p>Codex 已公开系统提示词，建议学习其 <span class="accent">结构化写法</span> 与 <span class="accent">决策流程</span>，并迁移到你的项目协作规范中。</p>
+          <p>实战建议：对失败用例进行 <span class="em">分解复盘</span>，把复盘步骤固化进 Agents.md；用模块化段落让 AI 行为稳定。</p>
+          <div class="badge">https://github.com/openai/codex/blob/main/codex-rs/core/gpt_5_codex_prompt.md</div>
+        </div>
+      </div>
+
+      <!-- 底部注记与公开提示词链接 -->
+      <div class="footer-note">
+        <div class="dot"></div>
+        <div>
+          不得不感慨，在AI模型面前，用户没有任何忠诚度！实力为王
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+bggg-content-workshop
+Copyright (c) 2026 binggandata（饼干哥哥）
+
+本项目按 CC BY-NC-SA 4.0 授权（全文见 LICENSE）：
+- 署名：使用、转载、二次开发都要注明出自 bggg-content-workshop 并附上仓库链接。
+- 非商业：不能用于商业目的，包括售卖、做成收费服务、捆绑在收费产品里。需要商用授权请联系作者。
+- 相同方式共享：改过的版本只要对外发布，就必须同样以 CC BY-NC-SA 4.0 公开源码。
+
+本项目打包时会带上下面这些第三方库，它们保留各自的协议：
+
+| 库 | 协议 |
+|---|---|
+| preact | MIT |
+| codemirror、@codemirror/view、@codemirror/state、@codemirror/lang-markdown、@codemirror/lang-html | MIT |
+| esbuild | MIT |
+| marked | MIT |
+| yaml | ISC |
+
+各库的协议全文在 node_modules 里对应包的 LICENSE 文件。
+
+## 内置 skill 里的第三方代码和文档
+
+下面这些文件来自或改编自其他开源项目，**仍按原项目的协议授权（不受本项目「非商业」条款限制）**，原版权声明和协议全文在 `licenses/` 目录：
+
+| 本项目里的位置 | 来源 | 版权人 | 协议 | 协议全文 |
+|---|---|---|---|---|
+| `skills/bggg-creator-x/references/` 下 `writing-workshop.md`、`growth-monetization.md`、`mental-models-heuristics.md` 和 `research/` 目录 | [x-mentor-skill](https://github.com/alchaincyf/x-mentor-skill) | Huashu（花叔） | MIT | `licenses/x-mentor-skill.MIT.txt` |
+| `skills/bggg-creator-research/scripts/hotspot-engine/`（海外平台检索部分，如 bluesky、hackernews、reddit、polymarket、xai_x、chrome_cookies 等模块） | [last30days-skill](https://github.com/mvanhorn/last30days-skill) | Matt Van Horn | MIT | `licenses/last30days-skill.MIT.txt` |
+| `skills/bggg-creator-research/scripts/cdp/`、`skills/bggg-creator-research/references/cdp-api.md`、`references/site-patterns/` | [web-access](https://github.com/eze-is/web-access) | 一泽Eze | MIT（作者在 SKILL.md 中声明） | `licenses/web-access.MIT.txt` |
+| `skills/bggg-creator-md2X/scripts/`（含 `vendor/baoyu-chrome-cdp`） | [baoyu-skills](https://github.com/JimLiu/baoyu-skills)（baoyu-post-to-x、baoyu-post-to-weibo） | Jim Liu | MIT | `licenses/baoyu-skills.MIT.txt` |
+
+`skills/bggg-creator-x/references/algorithm-niche.md` 参考了 [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm)（Apache-2.0）公开的推荐机制说明，内容为本项目自行撰写。

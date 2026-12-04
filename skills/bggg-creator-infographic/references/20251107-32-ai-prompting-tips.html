@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>32个AI提示词技巧：认知超越90%的人</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* 巨型装饰：品牌◆与 PROMPT 文本 */
+    .container::before {
+      content: '◆'; position: absolute; font-size: 420px; line-height: 1;
+      right: -40px; bottom: -120px; opacity: 0.06; z-index: 0; transform: rotate(12deg);
+      pointer-events: none;
+    }
+    .container::after {
+      content: '32'; position: absolute; font-size: 250px; font-weight: 900;
+      color: rgba(37, 99, 235, 0.06); left: -10px; top: -40px; z-index: 0; transform: rotate(-6deg);
+    }
+
+    /* 顶部标题区 */
+    .header { text-align: left; padding: 6px 0 8px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+    .main-title { font-size: 58px; font-weight: 900; line-height: 1; letter-spacing: -1px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* 一句话价值主张 */
+    .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 48%, rgba(255,255,255,0.6) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .value-prop::before { content: 'PROMPT'; position: absolute; font-size: 180px; font-weight: 900; color: rgba(37,99,235,0.06); left: -10px; top: -40px; z-index: 0; }
+    .value-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .value-text { font-size: 15px; line-height: 1.45; color: #334155; }
+    .em { color: #2563eb; font-weight: 800; }
+
+    /* 三大核心基础 */
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .hl-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px);
+      background: rgba(248,250,252,0.72);
+    }
+    .hl-card .num { position: absolute; font-weight: 900; font-size: 110px; opacity: 0.08; right: -6px; top: -18px; }
+    .hl-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .hl-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .hl-desc { font-size: 13px; line-height: 1.35; color: #475569; }
+    .hl-1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .hl-1 .hl-sub { color: #3b82f6; } .hl-1 .num { color: #3b82f6; }
+    .hl-2 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .hl-2 .hl-sub { color: #10b981; } .hl-2 .num { color: #10b981; }
+    .hl-3 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+    .hl-3 .hl-sub { color: #f59e0b; } .hl-3 .num { color: #f59e0b; }
+
+    /* 网格模块 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 20px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 140px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; color: #2563eb; }
+    .module-body { font-size: 14px; line-height: 1.45; color: #334155; }
+    .muted { color: #64748b; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.15), rgba(100,116,139,0.05)); }
+    .accent-green { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .accent-purple { background: linear-gradient(135deg, rgba(168,85,247,0.16), rgba(168,85,247,0.06)); }
+    .accent-amber { background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(245,158,11,0.06)); }
+
+    /* 技巧步骤 */
+    .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; position: relative; z-index: 2; }
+    .step { border-radius: 14px; padding: 14px; background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); position: relative; overflow: hidden; }
+    .step .idx { position: absolute; font-size: 90px; font-weight: 900; opacity: 0.08; right: -6px; top: -18px; color: #6366f1; }
+    .step h4 { font-size: 16px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .step p { font-size: 13px; line-height: 1.35; color: #475569; }
+
+    /* 底部核心原则 */
+    .core-principle { border-radius: 16px; padding: 18px; background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(239,68,68,0.06)); position: relative; overflow: hidden; z-index: 2; }
+    .core-principle::before { content: '!'; position: absolute; font-size: 180px; font-weight: 900; color: rgba(239,68,68,0.06); left: -10px; top: -40px; z-index: 0; }
+    .principle-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; color: #0f172a; position: relative; z-index: 2; }
+    .principle-content { font-size: 14px; line-height: 1.4; color: #334155; position: relative; z-index: 2; }
+    .principle-highlight { font-weight: 700; color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部标题 -->
+    <header class="header">
+      <div class="eyebrow">PROMPT ENGINEERING</div>
+      <h1 class="main-title">32个AI提示词<br>核心技巧</h1>
+      <div class="subtitle-en">From Basics To Advanced Techniques</div>
+    </header>
+
+    <!-- 价值主张 -->
+    <section class="value-prop">
+      <div class="value-title">掌握人机沟通艺术，让AI变得更好用</div>
+      <div class="value-text">
+        提示工程是一门让你与AI高效对话的学问。<span class="em">32个从入门到高阶的技巧</span>，覆盖基础原则、教学模式、推理激发、行动框架与幻觉降低，让你的提示词水平迅速提升。
+      </div>
+    </section>
+
+    <!-- 三大核心基础 -->
+    <section class="highlights">
+      <div class="hl-card hl-1">
+        <div class="num">01</div>
+        <div class="hl-title">四大基础</div>
+        <div class="hl-sub">FOUNDATIONS</div>
+        <div class="hl-desc">把话说清楚、给够上下文、用好脚手架、学会迭代。掌握基础原则，让AI准确理解你的意图。</div>
+      </div>
+      <div class="hl-card hl-2">
+        <div class="num">02</div>
+        <div class="hl-title">激发推理</div>
+        <div class="hl-sub">REASONING</div>
+        <div class="hl-desc">思维链(CoT)、自洽性、思维树(ToT)等技术，让AI具备深度思考与自我评估能力。</div>
+      </div>
+      <div class="hl-card hl-3">
+        <div class="num">03</div>
+        <div class="hl-title">AI智能体</div>
+        <div class="hl-sub">AGENTS</div>
+        <div class="hl-desc">ReAct、Reflexion等框架让AI学会思考-行动-观察的循环，调用工具解决复杂问题。</div>
+      </div>
+    </section>
+
+    <!-- 基础模块 -->
+    <section class="grid-2">
+      <div class="module accent-blue">
+        <div class="m-num">04</div>
+        <div class="module-title">基础原则</div>
+        <div class="module-sub">BASICS</div>
+        <div class="module-body">
+          • <span class="em">指令要无歧义</span>：清晰告诉AI要什么，而不是不要什么<br/>
+          • <span class="em">给够上下文</span>：喂饱背景信息，指明读者是谁<br/>
+          • <span class="em">用好脚手架</span>：给角色、用分隔符、规定输出格式、起好头<br/>
+          • <span class="em">学会迭代</span>：测试→调整→再测试，像写代码一样管提示词
+        </div>
+      </div>
+      <div class="module accent-green">
+        <div class="m-num">05</div>
+        <div class="module-title">进阶技巧</div>
+        <div class="module-sub">RVANCED</div>
+        <div class="module-body">
+          • <span class="em">零/少样本提示：</span>简单任务直接指令，复杂任务给示例<br/>
+          • <span class="em">思维链(CoT)：</span>要求AI一步一步思考，提升准确率<br/>
+          • <span class="em">自洽性：</span>多次运行选最一致的答案<br/>
+          • <span class="em">RAG技术：</span>外挂知识库，减少幻觉
+        </div>
+      </div>
+    </section>
+
+    <!-- AI智能体框架 -->
+    <section class="grid-2">
+      <div class="module accent-purple">
+        <div class="m-num">06</div>
+        <div class="module-title">AI智能体框架</div>
+        <div class="module-sub">AGENT FRAMEWORKS</div>
+        <div class="module-body">
+          • <span class="em">ReAct：</span>思考→行动→观察的循环，调用外部工具<br/>
+          • <span class="em">Reflexion：</span>失败时自我反思，避免重复错误<br/>
+          • <span class="em">PAL：</span>用代码作为思考过程，精确计算<br/>
+          • <span class="em">ART：</span>自动从工具库学习使用工具
+        </div>
+      </div>
+      <div class="module accent-amber">
+        <div class="m-num">07</div>
+        <div class="module-title">提示优化技术</div>
+        <div class="module-sub">OPTIMIZATION</div>
+        <div class="module-body">
+          • <span class="em">提示链：</span>大任务拆成小步骤，前输出=后输入<br/>
+          • <span class="em">元提示：</span>用AI生成优质提示词模板<br/>
+          • <span class="em">APE：</span>自动搜索最佳提示词，AI自动优化<br/>
+          • <span class="em">定向激励：</span>小模型生成策略，引导大模型输出
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心技巧步骤 -->
+    <section class="steps">
+      <div class="step">
+        <div class="idx">🎯</div>
+        <h4>技巧1-3：消除歧义</h4>
+        <p>指令要明确，多用"要"少用"不要"。用具体描述代替模糊要求，给AI清晰目标而非雷区。</p>
+      </div>
+      <div class="step">
+        <div class="idx">📝</div>
+        <h4>技巧4-5：丰富上下文</h4>
+        <p>提供背景信息，指定目标读者。LLM是模式匹配器，上下文帮它找到正确知识库。</p>
+      </div>
+      <div class="step">
+        <div class="idx">🎭</div>
+        <h4>技巧6-9：结构化</h4>
+        <p>给角色设定、用分隔符区分内容、规定输出格式、用输出启动引导方向。</p>
+      </div>
+      <div class="step">
+        <div class="idx">🔄</div>
+        <h4>技巧10-12：迭代优化</h4>
+        <p>第一个提示词99%是垃圾。测试→看问题→调整→再测试，像管理代码一样管理提示词。</p>
+      </div>
+    </section>
+
+    <!-- 核心原则 -->
+    <section class="core-principle">
+      <h3 class="principle-title">核心原则：人机沟通的艺术</h3>
+      <p class="principle-content">
+        提示工程是一种新的<span class="principle-highlight">人机沟通艺术</span>。掌握这些技巧能大幅提升你的AI使用水平，
+        无论AI编程还是创意写作，提示词水平决定输出质量。记住：<span class="principle-highlight">描述场景而非列举关键词</span>，
+        叙述性描述比关键词列表产生更连贯的结果。
+      </p>
+    </section>
+  </div>
+</body>
+</html>

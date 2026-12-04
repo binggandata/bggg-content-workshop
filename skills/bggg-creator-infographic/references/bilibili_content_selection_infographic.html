@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>用 Claude Code + Kimi K2 爬取120条B站视频做内容选题分析 - 信息图</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #f8fafc; color: #0f172a; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+        .container {
+            width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+            border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+        /* 巨型装饰元素：品牌◆ 与 120 */
+        .container::before { content: '◆'; position: absolute; font-size: 360px; line-height: 1; right: -40px; bottom: -60px; opacity: 0.06; z-index: 0; transform: rotate(-12deg); }
+        .container::after { content: '120'; position: absolute; font-size: 260px; font-weight: 900; color: rgba(37, 99, 235, 0.06); left: -10px; top: -50px; z-index: 0; transform: rotate(-8deg); }
+
+        /* 顶部区 */
+        .brand-bar { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
+        .tag-pill { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #fff; background: linear-gradient(135deg,#2563eb,#f59e0b); padding: 6px 10px; border-radius: 999px; backdrop-filter: blur(4px); }
+        .header { text-align: left; padding: 6px 0 10px; position: relative; z-index: 2; overflow: hidden; }
+        .header .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+        .main-title { font-size: 68px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; color: #0f172a; margin-bottom: 6px; }
+        .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+        /* 一句话价值主张 */
+        .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+            background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 45%, rgba(255,255,255,0.6) 100%);
+            backdrop-filter: blur(8px); }
+        .value-prop::before { content: 'BILI'; position: absolute; font-size: 220px; font-weight: 900; color: rgba(148,163,184,0.08); right: -30px; top: -40px; z-index: 0; transform: rotate(12deg); }
+        .value-title { font-size: 30px; font-weight: 900; margin-bottom: 6px; }
+        .value-text { font-size: 16px; line-height: 1.45; color: #334155; }
+        .value-text .em { color: #2563eb; font-weight: 800; }
+
+        /* 四步法（双行网格） */
+        .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; position: relative; z-index: 2; }
+        .step-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px); background: rgba(248,250,252,0.72); }
+        .step-card .num { position: absolute; font-weight: 900; font-size: 120px; opacity: 0.08; right: -6px; top: -18px; }
+        .step-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+        .step-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+        .step-desc { font-size: 14px; line-height: 1.38; color: #475569; }
+        .s1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+        .s1 .step-sub { color: #3b82f6; } .s1 .num { color: #3b82f6; }
+        .s2 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+        .s2 .step-sub { color: #f59e0b; } .s2 .num { color: #f59e0b; }
+        .s3 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+        .s3 .step-sub { color: #10b981; } .s3 .num { color: #10b981; }
+        .s4 { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+        .s4 .step-sub { color: #6366f1; } .s4 .num { color: #6366f1; }
+
+        /* 洞察模块 */
+        .insights { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; position: relative; z-index: 2; }
+        .insight { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05)); }
+        .insight .big { position: absolute; font-size: 150px; font-weight: 900; opacity: 0.06; right: -10px; top: -18px; color: #ef4444; }
+        .insight-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+        .insight-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #ef4444; margin-bottom: 10px; }
+        .insight-body { font-size: 15px; line-height: 1.42; color: #334155; }
+        .tips { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: rgba(248,250,252,0.72); backdrop-filter: blur(8px); }
+        .tips .big { position: absolute; font-size: 120px; font-weight: 900; opacity: 0.06; right: -6px; top: -14px; color: #64748b; }
+        .tips-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+        .tips-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 10px; }
+        .tips-body { font-size: 14px; line-height: 1.4; color: #475569; }
+        .accent { color: #ef4444; font-weight: 800; }
+        
+        /* 两个关键洞察：子模块样式 */
+        .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+        .insight-item { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 14px; backdrop-filter: blur(6px); position: relative; overflow: hidden; }
+        .insight-item .num { position: absolute; font-size: 100px; font-weight: 900; color: rgba(239,68,68,0.08); right: -8px; top: -18px; }
+        .insight-item h4 { font-size: 18px; font-weight: 900; margin-bottom: 4px; color: #991b1b; }
+        .insight-item p { font-size: 14px; line-height: 1.35; color: #7f1d1d; }
+
+        /* 方案与方向 */
+        .actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; position: relative; z-index: 2; }
+        .why-python { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.05)); }
+        .why-python .big { position: absolute; font-size: 140px; font-weight: 900; opacity: 0.06; right: -6px; top: -12px; color: #2563eb; }
+        .module-title { font-size: 26px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+        .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; color: #2563eb; }
+        .module-body { font-size: 15px; line-height: 1.4; color: #334155; }
+        .stack { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05)); }
+        .stack .big { position: absolute; font-size: 120px; font-weight: 900; opacity: 0.06; right: -8px; top: -14px; color: #f59e0b; }
+        .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .pill { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #0f172a; background: rgba(255,255,255,0.7); padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.04); }
+
+        /* 结果方向 */
+        .outcomes { position: relative; z-index: 2; border-radius: 16px; padding: 20px; overflow: hidden; background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .outcomes .big { position: absolute; font-size: 150px; font-weight: 900; opacity: 0.06; right: -10px; top: -12px; color: #10b981; }
+        .oc { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 14px; backdrop-filter: blur(6px); }
+        .oc h4 { font-size: 18px; font-weight: 900; margin-bottom: 4px; color: #065f46; }
+        .oc p { font-size: 13px; line-height: 1.35; color: #064e3b; }
+
+        /* 角标 */
+        .corner-badge { position: absolute; top: 18px; right: 18px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #fff; background: linear-gradient(135deg,#2563eb,#6366f1); padding: 6px 10px; border-radius: 999px; z-index: 2; }
+
+        /* 行距/字距控制 */
+        .tight { letter-spacing: -0.2px; }
+
+        /* 底部：项目难点与 Kimi 表现 */
+        .challenge { position: relative; z-index: 2; border-radius: 16px; padding: 20px; overflow: hidden;
+            background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+        .challenge .big { position: absolute; font-size: 180px; font-weight: 900; opacity: 0.06; left: -6px; bottom: -14px; color: #6366f1; transform: rotate(-8deg); }
+        .challenge-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+        .challenge-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #6366f1; margin-bottom: 8px; }
+        .challenge-body { font-size: 15px; line-height: 1.42; color: #334155; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="corner-badge">CONTENT STRATEGY</div>
+    <div class="brand-bar">
+        <div class="tag-pill">BILIBILI • DATA-DRIVEN</div>
+    </div>
+
+    <div class="header">
+        <div class="eyebrow">VIBE MARKETING CASE</div>
+        <h1 class="main-title">Claude Code + Kimi K2<br/>用数据思维做选题分析</h1>
+        <div class="subtitle-en">From data to action: 4-step content positioning</div>
+    </div>
+
+    <section class="value-prop">
+        <div class="value-title">一句话：把“拍什么”变成可执行的数据项目</div>
+        <div class="value-text">以<span class="em">数据</span>替代纠结：关键词→爬虫→指标→洞察→行动，形成<span class="em">闭环</span>。适度留白，信息不过载。</div>
+    </section>
+
+    <section class="steps">
+        <div class="step-card s1">
+            <div class="num">01</div>
+            <div class="step-title">自我剖析（Why）</div>
+            <div class="step-sub">SELF ANALYSIS</div>
+            <div class="step-desc">从公众号历史数据中提炼内容基因，产出可用于 B 站搜索的<span class="tight">关键词列表</span>。</div>
+        </div>
+        <div class="step-card s2">
+            <div class="num">02</div>
+            <div class="step-title">市场探索（What）</div>
+            <div class="step-sub">MARKET SCAN</div>
+            <div class="step-desc">围绕优势领域在 B 站检索近一年热门内容，采集 Top 视频<span class="tight">全量指标</span>。</div>
+        </div>
+        <div class="step-card s3">
+            <div class="num">03</div>
+            <div class="step-title">数据分析（How）</div>
+            <div class="step-sub">DATA ANALYTICS</div>
+            <div class="step-desc">计算互动率、收藏率等关键占比指标，结合样本结构输出<span class="tight">洞察</span>。</div>
+        </div>
+        <div class="step-card s4">
+            <div class="num">04</div>
+            <div class="step-title">策略生成（Action）</div>
+            <div class="step-sub">ACTION PLAN</div>
+            <div class="step-desc">把“我的优势 × 市场机遇”映射为可落地的<span class="tight">爆款选题</span>与执行路径。</div>
+        </div>
+    </section>
+
+    <section class="insights">
+        <div class="insight">
+            <div class="big">INSIGHT</div>
+            <div class="insight-title">两个关键洞察</div>
+            <div class="insight-sub">FINDINGS</div>
+            <div class="insight-grid">
+                <div class="insight-item">
+                    <div class="num">01</div>
+                    <h4>优先引导“收藏”</h4>
+                    <p>教程/模板类加入“附模板/清单·建议收藏”等，提升收藏率，带动整体指标。</p>
+                </div>
+                <div class="insight-item">
+                    <div class="num">02</div>
+                    <h4>聚焦链路关键节点</h4>
+                    <p>如“支付/转化”等具体环节优于泛主题，综合互动率显著更高。</p>
+                </div>
+            </div>
+        </div>
+        <div class="tips">
+            <div class="big">STACK</div>
+            <div class="tips-title">为什么选<span class="tight">Python爬虫</span>而非纯Playwright MCP？</div>
+            <div class="tips-sub">IMPLEMENTATION NOTES</div>
+            <div class="tips-body">
+                - 一次开发，稳定复用，避免上下文漂移与 Token 浪费；<br/>
+                - Playwright 驱动浏览器，定位精准、可调试；<br/>
+                - 数据落地 CSV，后续分析/复盘可控可追踪。
+                <div class="pill-row">
+                    <span class="pill">Kimi K2</span>
+                    <span class="pill">Claude Code</span>
+                    <span class="pill">Python</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="challenge">
+        <div class="big">K2</div>
+        <div class="challenge-title">项目难点与 Kimi-K2-0905 表现</div>
+        <div class="challenge-sub">KEY CHALLENGES & K2 PERFORMANCE</div>
+        <div class="challenge-body">
+            爬虫难点：B 站动态页面与精准定位，需“访问→解析→修正→重试”的循环，考验<span class="accent">Agentic 规划</span>与<span class="accent">长上下文</span>能力。<br/>
+            报告难点：把数据变成<span class="accent">高审美可视化</span>与清晰叙事。<br/>
+            Kimi K2：工具调用更稳、报错更少；长上下文支撑大样本处理与编程；<span class="tight">速度一般</span>但可接受。
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

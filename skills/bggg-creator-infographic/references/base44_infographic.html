@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base44 增长策略全拆解 · 信息图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff; overflow: hidden;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      isolation: isolate;
+    }
+    /* 巨型装饰元素：品牌◆ 与 80M 视觉锚点 */
+    .container::before { /* 巨大◆作为标识 */
+      content: '◆'; position: absolute; font-size: 420px; line-height: 1; right: -60px; bottom: -120px; opacity: 0.06; z-index: 0; transform: rotate(-14deg);
+    }
+    .container::after { /* 巨型背景文字 */
+      content: '80M'; position: absolute; font-size: 260px; font-weight: 900; letter-spacing: -8px; color: rgba(245, 158, 11, 0.06);
+      left: -40px; top: -60px; z-index: 0; transform: rotate(-10deg);
+    }
+
+    /* 头部 */
+    .header { text-align: center; padding: 20px 0 24px 0; position: relative; overflow: hidden; }
+    .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: #3b82f6; margin-bottom: 8px; position: relative; z-index: 2; }
+    .main-title { font-size: 68px; font-weight: 900; line-height: 0.9; color: #0f172a; margin-bottom: 6px; letter-spacing: -3px; position: relative; z-index: 2; }
+    .subtitle { font-size: 16px; color: #64748b; font-weight: 400; position: relative; z-index: 2; }
+
+    /* 通用模块样式 */
+    .module { border-radius: 16px; padding: 20px; position: relative; overflow: hidden; backdrop-filter: blur(8px); z-index: 1; }
+    .module .section-title { font-size: 26px; font-weight: 900; color: #0f172a; margin-bottom: 5px; position: relative; z-index: 2; }
+    .module .section-subtitle { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; position: relative; z-index: 2; }
+    .module .section-content { font-size: 16px; line-height: 1.45; color: #334155; position: relative; z-index: 2; }
+    .em { color: #3b82f6; font-weight: 800; }
+
+    /* 模块色系与渐变 */
+    .mod-green { background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.06)); }
+    .mod-green .section-subtitle { color: #10b981; }
+    .mod-blue { background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.06)); }
+    .mod-blue .section-subtitle { color: #3b82f6; }
+    .mod-purple { background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(168, 85, 247, 0.06)); }
+    .mod-purple .section-subtitle { color: #a855f7; }
+    .mod-amber { background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.06)); }
+    .mod-amber .section-subtitle { color: #f59e0b; }
+
+    /* 子块网格与卡片 */
+    .subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; position: relative; z-index: 2; }
+    .sub-card { border-radius: 12px; padding: 14px; background: rgba(255,255,255,0.78); backdrop-filter: blur(6px); position: relative; overflow: hidden; }
+    .sub-title { font-size: 18px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+    .sub-desc { font-size: 14px; line-height: 1.35; color: #475569; }
+    .num { position: absolute; font-size: 120px; font-weight: 900; opacity: 0.06; right: -8px; top: -16px; }
+
+    /* 底部补充区 */
+    .footer { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .note { background: rgba(248,250,252,0.75); border-radius: 12px; padding: 16px; font-size: 14px; line-height: 1.35; color: #475569; backdrop-filter: blur(6px); }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="eyebrow">Zero-Funding · One-Person · 80M Acquisition</div>
+      <div class="main-title">Base44 增长策略全拆解</div>
+      <div class="subtitle">从公开构建到被 Wix 收购：单人创始人的极致增长样本</div>
+    </div>
+
+    <!-- Module 1: 破局 -->
+    <section class="module mod-green">
+      <div class="section-title">破局：公开构建 + AI极简</div>
+      <div class="section-subtitle">BUILD IN PUBLIC · AI-ASSISTED DEVELOPMENT</div>
+      <div class="section-content">
+        创始人以 <span class="em">Building in Public</span> 公开开发过程，快速吸引围观与种子用户；同时以 AI 为超级杠杆，
+        保持 <span class="em">单人独行</span> 与极致精简，在早期高频迭代、低成本试错中迅速打磨核心价值。
+      </div>
+      <div class="subgrid">
+        <div class="sub-card">
+          <div class="sub-title">公开构建</div>
+          <div class="sub-desc">以真实过程建立信任与关注，形成免费流量与反馈池，完成冷启动。</div>
+        </div>
+        <div class="sub-card">
+          <div class="sub-title">AI杠杆</div>
+          <div class="sub-desc">利用 Claude 等工具加速迭代，压缩组织成本，聚焦产品首屏价值。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 2: 飞轮 -->
+    <section class="module mod-blue">
+      <div class="section-title">飞轮：用户反馈驱动迭代</div>
+      <div class="section-subtitle">USER TESTING · RAPID ITERATION</div>
+      <div class="section-content">
+        高频小步快跑，持续进行 <span class="em">真人可用性测试</span> 与线下 Focus Group，迭代每一个体验细节；
+        围绕“<span class="em">消除摩擦、首屏价值即时可见</span>”优化激活与留存。
+      </div>
+      <div class="subgrid">
+        <div class="sub-card">
+          <div class="sub-title">快速验证</div>
+          <div class="sub-desc">几乎每天观察真实用户操作，夜间修 bug 与体验，形成闭环。</div>
+          <div class="num" style="color:#3b82f6;">01</div>
+        </div>
+        <div class="sub-card">
+          <div class="sub-title">首屏价值</div>
+          <div class="sub-desc">去掉复杂流程引导，用户进入即见可用的完整 App，激活率提升 3 倍。</div>
+          <div class="num" style="color:#3b82f6;">02</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 3: 爆发 -->
+    <section class="module mod-purple">
+      <div class="section-title">爆发：有机增长与精准渠道</div>
+      <div class="section-subtitle">ORGANIC GROWTH · B2B CHANNEL FOCUS</div>
+      <div class="section-content">
+        放弃低 ROI 的买量与网红投放，聚焦 <span class="em">联盟分发与自然增长</span>；
+        面向“非程序员”的小企业主与创业者，<span class="em">All-in LinkedIn</span>，以内容与个人品牌实现精准触达与转化。
+      </div>
+      <div class="subgrid">
+        <div class="sub-card">
+          <div class="sub-title">渠道聚焦</div>
+          <div class="sub-desc">Twitter 为次要分发，主攻 LinkedIn 的目标客群，提升单位时间转化效率。</div>
+        </div>
+        <div class="sub-card">
+          <div class="sub-title">企业拓展</div>
+          <div class="sub-desc">发布 Workspaces（团队协作、集中支付、私有集成、自托管DB），为 B2B 采购奠基。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 4: 高光 -->
+    <section class="module mod-amber">
+      <div class="section-title">高光：被 Wix 以 8000万美金收购</div>
+      <div class="section-subtitle">ACQUISITION · FAST MODE</div>
+      <div class="section-content">
+        收购后业务继续快进：日 ARR 公布达 <span class="em">$400K</span>，发布 <span class="em">Fast Mode</span>（小于 15 秒建 App），
+        将“首屏价值”的极致体验推向新高度。
+      </div>
+    </section>
+
+    <!-- Footer Notes：保持留白，信息不密集 -->
+    <div class="footer">
+      <div class="note">上线 7 周突破 14 万用户；半年注册用户超 40 万。增长核心在于：围绕首屏价值、消除摩擦、持续真实用户验证。</div>
+      <div class="note">AI 时代的超级个体：不依赖庞大团队与风投，利用工具与公开构建，亦可撬动全球市场。</div>
+    </div>
+  </div>
+</body>
+</html>

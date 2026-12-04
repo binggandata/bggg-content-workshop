@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>邪修SEO：AI寄生（Parasite SEO）信息图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* 巨型装饰：品牌◆与 PARASITE 文本 */
+    .container::before { /* 巨大◆标识 - 右下角背景层 */
+      content: '◆'; position: absolute; font-size: 420px; line-height: 1;
+      right: -40px; bottom: -120px; opacity: 0.06; z-index: 0; transform: rotate(12deg);
+      pointer-events: none;
+    }
+    .container::after { /* PARASITE 巨型装饰文本 */
+      content: 'PARASITE'; position: absolute; font-size: 200px; font-weight: 900;
+      color: rgba(59,130,246,0.06); left: -14px; top: -34px; z-index: 0; transform: rotate(-8deg); letter-spacing: -6px;
+      pointer-events: none;
+    }
+
+    /* 顶部标题区 */
+    .header { text-align: left; padding: 6px 0 8px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+    .main-title { font-size: 68px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* 引导模块：一句话价值主张 */
+    .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 50%, rgba(255,255,255,0.6) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .value-prop::before { content: 'WHY'; position: absolute; font-size: 220px; font-weight: 900; color: rgba(37,99,235,0.06); left: -10px; top: -40px; z-index: 0; }
+    .value-title { font-size: 30px; font-weight: 900; margin-bottom: 6px; }
+    .value-text { font-size: 16px; line-height: 1.45; color: #334155; }
+    .em { color: #2563eb; font-weight: 800; }
+
+    /* 双列模块：是什么 + 为什么有效 */
+    .two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 150px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 26px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+    .module-body { font-size: 15px; line-height: 1.4; color: #334155; }
+    .muted { color: #64748b; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .accent-amber { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+
+    /* SOP：四步（网格子块） */
+    .steps-header { position: relative; z-index: 2; padding: 0 2px; }
+    .steps-header .module-title { font-size: 26px; font-weight: 900; color: #0f172a; }
+    .steps-header .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #6366f1; }
+
+    /* 社交平台小标题 */
+    .social-header { position: relative; z-index: 2; padding: 0 2px; }
+    .social-header .module-title { font-size: 24px; font-weight: 900; color: #0f172a; }
+    .social-header .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #3b82f6; }
+    .grid-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; position: relative; z-index: 2; }
+    .step { border-radius: 14px; padding: 14px; background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); position: relative; overflow: hidden; }
+    .step .idx { position: absolute; font-size: 100px; font-weight: 900; opacity: 0.08; right: -6px; top: -18px; color: #6366f1; }
+    .step h4 { font-size: 18px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .step p { font-size: 13px; line-height: 1.35; color: #475569; }
+
+    /* 社交寄生：三平台提示（3列） */
+    .social-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .social-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px); background: rgba(248,250,252,0.72); }
+    .social-card .num { position: absolute; font-weight: 900; font-size: 100px; opacity: 0.08; right: -6px; top: -18px; }
+    .social-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .social-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .social-desc { font-size: 13.5px; line-height: 1.35; color: #475569; }
+    .s-red { background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(239,68,68,0.06)); }
+    .s-blue { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .s-emerald { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+
+    /* 底部提示 */
+    .cta { border-radius: 16px; padding: 20px; background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); position: relative; overflow: hidden; }
+    .cta::before { content: 'NOTE'; position: absolute; font-size: 200px; font-weight: 900; color: rgba(245,158,11,0.08); left: -10px; top: -40px; }
+    .cta h3 { font-size: 26px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .cta p { font-size: 15px; line-height: 1.4; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部标题 -->
+    <header class="header">
+      <div class="eyebrow">AI PARASITE SEO · FAST RANKING</div>
+      <h1 class="main-title">邪修SEO：把关键词“寄生”到Claude下</h1>
+      <div class="subtitle-en">PARASITE · SPEED · TRUST · RANK</div>
+    </header>
+
+    <!-- 一句话价值主张 -->
+    <section class="value-prop">
+      <div class="value-title">为什么能快？</div>
+      <div class="value-text">
+        借力<span class="em">高权重平台</span>（Claude / Perplexity / Reddit / Medium），把包含目标词的内容托管到<span class="em">主域子目录</span>，让引擎直接信任、<span class="em">秒收录</span>与<span class="em">快速排名</span>。
+      </div>
+    </section>
+
+    <!-- 概念与原理（双列） -->
+    <section class="two-col">
+      <div class="module accent-blue">
+        <div class="m-num">01</div>
+        <div class="module-title">什么是「寄生SEO」</div>
+        <div class="module-sub" style="color:#3b82f6;">WHAT IS PARASITE SEO</div>
+        <div class="module-body">
+          不是在新域名死磕权重，而是<span class="em">借力</span>第三方高权重平台。你把产品关键词与内容放在它们的<span class="em">主域路径</span>下，继承权威信任，<span class="em">5小时</span>也能打到首页。
+        </div>
+      </div>
+      <div class="module accent-amber">
+        <div class="m-num">02</div>
+        <div class="module-title">为什么有效</div>
+        <div class="module-sub" style="color:#f59e0b;">WHY IT WORKS</div>
+        <div class="module-body">
+          平台域名权威高且<span class="em">纯净</span>；内容挂载在<span class="em">子目录</span>而非子域；搜索引擎视为“自家人”，最大化继承权重与抓取频次。
+        </div>
+      </div>
+    </section>
+
+    <!-- SOP 四步 -->
+    <div class="steps-header">
+      <div class="module-title">操作 SOP（四步）</div>
+      <div class="module-sub">STANDARD OPERATING PROCEDURE</div>
+    </div>
+    <section class="grid-steps">
+      <div class="step">
+        <div class="idx">01</div>
+        <h4>选定寄主平台</h4>
+        <p>Claude Artifacts / Perplexity Pages 优先；Reddit / Medium 亦可。</p>
+      </div>
+      <div class="step">
+        <div class="idx">02</div>
+        <h4>用AI生成内容</h4>
+        <p>输入目标关键词，例如“schemawriter wordpress插件使用指南”，生成结构化、SEO友好的文章。</p>
+      </div>
+      <div class="step">
+        <div class="idx">03</div>
+        <h4>发布并继承权重</h4>
+        <p>确保URL挂在主域<span class="em">子目录</span>（如 claude.ai/artifacts/xxx），而非子域。</p>
+      </div>
+      <div class="step">
+        <div class="idx">04</div>
+        <h4>引流并巩固排名</h4>
+        <p>自然插入官网链接回流；同时给寄生页面做少量外链以提升自身排名。</p>
+      </div>
+    </section>
+
+    <!-- 社交寄生三平台 -->
+    <div class="social-header">
+      <div class="module-title">社交平台也可以这么弄</div>
+      <div class="module-sub">SOCIAL PLATFORMS AS HOSTS</div>
+    </div>
+    <section class="social-grid">
+      <div class="social-card s-blue">
+        <div class="num">A</div>
+        <div class="social-title">Reddit</div>
+        <div class="social-sub" style="color:#3b82f6;">SUBREDDIT FOCUS</div>
+        <div class="social-desc">选择细分社群发布测评/总结，容易占据产品词前列。</div>
+      </div>
+      <div class="social-card s-red">
+        <div class="num">B</div>
+        <div class="social-title">X（推特）</div>
+        <div class="social-sub" style="color:#ef4444;">NEWS PICKUP</div>
+        <div class="social-desc">高质量教程帖带品牌/产品标签，易被谷歌新闻收录，获得短期巨大曝光。</div>
+      </div>
+      <div class="social-card s-emerald">
+        <div class="num">C</div>
+        <div class="social-title">Medium / LinkedIn</div>
+        <div class="social-sub" style="color:#10b981;">LONGFORM DEPTH</div>
+        <div class="social-desc">用AI生成深度行业长文，配“品牌词+行业词”标题，排名速度快，适合发布与引流。</div>
+      </div>
+    </section>
+
+    <!-- 底部提示 -->
+    <section class="cta">
+      <h3>最后审视信息密度</h3>
+      <p>若画面稀疏就补充文本；反之则精简。<span class="em">去边框</span>、留<span class="em">合理留白</span>、用<span class="em">渐变+毛玻璃</span>保持统一风格。</p>
+    </section>
+  </div>
+</body>
+</html>

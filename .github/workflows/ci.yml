@@ -1,0 +1,30 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/build.mjs --skip-tests
+      # 从零启动一次：空的数据目录、还不存在的写作库，能建库、链技能、起服务
+      - name: smoke
+        shell: bash
+        run: |
+          node dist/server.cjs --vault "$RUNNER_TEMP/vault" --data "$RUNNER_TEMP/cwdata" --port 4899 --no-open &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4899/ >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4899/ >/dev/null
+          test -f "$RUNNER_TEMP/vault/CLAUDE.md"
+          test -f "$RUNNER_TEMP/vault/.claude/skills/bggg-creator-writer/SKILL.md"

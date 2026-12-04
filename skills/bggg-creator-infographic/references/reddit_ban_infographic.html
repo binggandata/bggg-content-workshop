@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reddit 养号防封信息图（精选版）</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* 巨大◆品牌标识 */
+    .container::before {
+      content: '◆'; position: absolute; font-size: 360px; line-height: 1;
+      right: -40px; bottom: -60px; opacity: 0.06; z-index: 0; transform: rotate(-12deg);
+    }
+    /* 顶部装饰文字 */
+    .container::after {
+      content: 'KARMA'; position: absolute; font-size: 240px; font-weight: 900;
+      color: rgba(255, 69, 0, 0.06); left: -20px; top: -30px; z-index: 0; transform: rotate(-8deg);
+    }
+
+    /* Header */
+    .header { position: relative; z-index: 2; text-align: left; padding: 6px 0 8px; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #ff6a1a; margin-bottom: 6px; }
+    .main-title { font-size: 66px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle { font-size: 16px; color: #64748b; letter-spacing: 1px; }
+
+    /* 一句话价值主张 */
+    .value-prop {
+      position: relative; z-index: 2; border-radius: 16px; padding: 20px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 69, 0, 0.15) 0%, rgba(255, 69, 0, 0.05) 100%);
+      backdrop-filter: blur(6px);
+    }
+    .value-text { font-size: 16px; line-height: 1.45; color: #334155; }
+    .em { color: #ff4500; font-weight: 800; }
+
+    /* 通用模块 */
+    .section { position: relative; z-index: 2; }
+    .section-title { font-size: 26px; font-weight: 900; color: #0f172a; margin-bottom: 4px; }
+    .section-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #ff6a1a; margin-bottom: 10px; }
+
+    /* 三种封禁类型：三列卡片 */
+    .types-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .type-card { position: relative; border-radius: 14px; padding: 18px; overflow: hidden; backdrop-filter: blur(6px); background: rgba(248,250,252,0.72); }
+    .type-card .num { position: absolute; font-weight: 900; font-size: 110px; opacity: 0.08; right: -6px; top: -14px; }
+    .type-title { font-size: 20px; font-weight: 900; color: #0f172a; margin-bottom: 4px; }
+    .type-sub { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+    .type-desc { font-size: 14px; line-height: 1.35; color: #475569; }
+    .t1 { background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.05)); }
+    .t1 .type-sub { color: #ef4444; } .t1 .num { color: #ef4444; }
+    .t2 { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .t2 .type-sub { color: #3b82f6; } .t2 .num { color: #3b82f6; }
+    .t3 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .t3 .type-sub { color: #10b981; } .t3 .num { color: #10b981; }
+
+    /* 风险触发因子：左右两块 */
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .risk-card { border-radius: 16px; padding: 18px; position: relative; overflow: hidden; background: rgba(255,255,255,0.7); backdrop-filter: blur(8px); }
+    .risk-card.r1 { background: linear-gradient(135deg, rgba(251,146,60,0.15), rgba(251,146,60,0.05)); }
+    .risk-card.r2 { background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.05)); }
+    .risk-title { font-size: 18px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+    .risk-list { font-size: 14px; line-height: 1.4; color: #334155; }
+    .risk-em { font-weight: 800; color: #ff4500; }
+
+    /* 自检判定：三格 */
+    .check-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .check-card { border-radius: 14px; padding: 16px; background: linear-gradient(135deg, rgba(107,114,128,0.12), rgba(107,114,128,0.04)); }
+    .check-title { font-size: 16px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .check-desc { font-size: 14px; color: #475569; line-height: 1.35; }
+
+    /* 养号手册：2x2 子块 */
+    .playbook { border-radius: 16px; padding: 20px; background: linear-gradient(135deg, rgba(255,69,0,0.15), rgba(255,69,0,0.05)); position: relative; overflow: hidden; }
+    .playbook::before { content: '养号'; position: absolute; font-size: 120px; font-weight: 900; color: rgba(255,69,0,0.08); right: -10px; top: -10px; }
+    .pb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pb-item { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 14px; backdrop-filter: blur(6px); }
+    .pb-title { font-size: 16px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .pb-desc { font-size: 14px; color: #334155; line-height: 1.35; }
+    .pb-accent { color: #ff4500; font-weight: 800; }
+
+    /* 申诉与恢复 */
+    .appeal { border-radius: 16px; padding: 18px; background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05)); position: relative; overflow: hidden; }
+    .appeal::before { content: '申诉'; position: absolute; font-size: 110px; font-weight: 900; color: rgba(16,185,129,0.08); left: -6px; top: -6px; }
+    .ap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .ap-item { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 12px; font-size: 14px; color: #334155; }
+    .ap-strong { color: #10b981; font-weight: 800; }
+
+    /* 底部总结 */
+    .summary { border-radius: 14px; padding: 14px; text-align: center; background: linear-gradient(135deg, rgba(255,69,0,0.15), rgba(255,69,0,0.05)); position: relative; overflow: hidden; }
+    .summary::before { content: 'PREVENT'; position: absolute; font-size: 120px; font-weight: 900; color: rgba(255,69,0,0.08); right: -10px; top: -18px; }
+    .summary-text { font-size: 16px; color: #334155; }
+    .summary-strong { color: #ff4500; font-weight: 800; }
+
+    /* 行高与字距统一 */
+    .tight { letter-spacing: -0.2px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="eyebrow">REDDIT ACCOUNT SAFETY</div>
+      <h1 class="main-title">Reddit 养号防封指南</h1>
+    </header>
+
+    <!-- 一句话价值主张 -->
+    <section class="value-prop">
+      <div class="value-text">
+        先活下来再增长，将新号暴露风险降到最低。by 公众号：<span class="em">账号名</span>
+        
+      </div>
+    </section>
+
+    <!-- 封禁类型 -->
+    <section class="section">
+      <h2 class="section-title">Reddit 封禁类型</h2>
+      <div class="types-grid">
+        <div class="type-card t1">
+          <div class="num">01</div>
+          <div class="type-title">影子封禁 Shadow Ban</div>
+          <div class="type-sub">MOST SEVERE</div>
+          <div class="type-desc">账号看似正常，但内容只有自己可见；等同报废，几乎无法在任何子版块发言/评论。</div>
+        </div>
+        <div class="type-card t2">
+          <div class="num">02</div>
+          <div class="type-title">子版块封禁 Subreddit Ban</div>
+          <div class="type-sub">BY MODS</div>
+          <div class="type-desc">由版主执行，限制在特定社区发帖/评论，可临时或永久；会收到通知与原因。</div>
+        </div>
+        <div class="type-card t3">
+          <div class="num">03</div>
+          <div class="type-title">自动版主 AutoModerator</div>
+          <div class="type-sub">RULE TRIGGERS</div>
+          <div class="type-desc">基于规则自动删除内容；频繁触发会引发人工封禁风险。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 风险触发因子 -->
+    <section class="section">
+      <h2 class="section-title">风险触发因子</h2>
+      <div class="risk-grid">
+        <div class="risk-card r1">
+          <div class="risk-title">账号权重</div>
+          <div class="risk-list">
+            • 新注册/Cake Day短、<span class="risk-em">总Karma为负</span> ⇒ 高风险<br/>
+            • 权重低易被限流/删除；CQS（账号质量评分）越低越危险
+          </div>
+        </div>
+        <div class="risk-card r2">
+          <div class="risk-title">行为异常</div>
+          <div class="risk-list">
+            • 新号短时密集评论/发帖、跨地区IP登录老号<br/>
+            • 垃圾内容/引战/违反社区规则 ⇒ 易触发自动与人工处置
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 自检判定 -->
+    <section class="section">
+      <h2 class="section-title">如何自检是否被封</h2>
+      <div class="check-grid">
+        <div class="check-card">
+          <div class="check-title">异常报错</div>
+          <div class="check-desc">正常使用时频繁出现 server error，或头像/主页加载异常。</div>
+        </div>
+        <div class="check-card">
+          <div class="check-title">小号验证</div>
+          <div class="check-desc">切换小号访问主页显示 “suspended”，高度可疑。</div>
+        </div>
+        <div class="check-card">
+          <div class="check-title">r/shadowban</div>
+          <div class="check-desc">发贴后若显示 “deleted”，影子封禁概率高。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 防封养号作战手册 -->
+    <section class="section playbook">
+      <h2 class="section-title">防封养号作战手册</h2>
+      <div class="pb-grid">
+        <div class="pb-item">
+          <div class="pb-title">矩阵与指纹</div>
+          <div class="pb-desc">一次注册 <span class="pb-accent">5-10个</span> 账号，用指纹浏览器（如 adspower）分组管理，留备用号。</div>
+        </div>
+        <div class="pb-item">
+          <div class="pb-title">提权养号</div>
+          <div class="pb-desc">加入多个sub、日常点赞浏览、连续登录；至少养 <span class="pb-accent">20天</span> 解锁 streak 徽章。</div>
+        </div>
+        <div class="pb-item">
+          <div class="pb-title">发言节奏</div>
+          <div class="pb-desc">注册 <span class="pb-accent">24小时</span> 后再评论，优先 r/newtoreddit 等；首日≤1条，先安全评论再发帖。</div>
+        </div>
+        <div class="pb-item">
+          <div class="pb-title">积累 Karma</div>
+          <div class="pb-desc">在 r/cats、r/dogs 发图刷 <span class="pb-accent">post karma</span>；在 r/askreddit 回复拿 <span class="pb-accent">comment karma</span>（更重要）。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 申诉与恢复 -->
+    <section class="section appeal">
+      <h2 class="section-title">申诉与恢复</h2>
+      <div class="ap-grid">
+        <div class="ap-item"><span class="ap-strong">影子封禁</span> 申诉成功率低；若成功通常会被提权，后续更稳。</div>
+        <div class="ap-item"><span class="ap-strong">子版块封禁</span> 走 modmail，承认违规并承诺遵守规则。</div>
+        <div class="ap-item"><span class="ap-strong">全站封禁</span> 6个月内在 Help 提交申诉，说明封禁不当理由。</div>
+      </div>
+    </section>
+
+
+  </div>
+</body>
+</html>

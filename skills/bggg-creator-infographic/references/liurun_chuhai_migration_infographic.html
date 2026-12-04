@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>出海大迁徙 · 信息图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 18px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* 巨型装饰：品牌◆与 SEA 文本 */
+    .container::before { /* 巨大◆标识 */
+      content: '◆'; position: absolute; font-size: 420px; line-height: 1;
+      right: -70px; bottom: -100px; opacity: 0.05; z-index: 0; transform: rotate(-12deg);
+      pointer-events: none;
+    }
+    .container::after { /* SEA 巨型装饰文本 */
+      content: 'SEA'; position: absolute; font-size: 280px; font-weight: 900; letter-spacing: 3px;
+      color: rgba(59, 130, 246, 0.06); left: -30px; top: -50px; z-index: 0; pointer-events: none; transform: rotate(-8deg);
+    }
+
+    /* 顶部标题区 */
+    .header { text-align: center; position: relative; z-index: 2; padding-top: 4px; padding-bottom: 6px; }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 2.5px; color: #3b82f6; text-transform: uppercase; margin-bottom: 8px; }
+    .main-title { font-size: 66px; font-weight: 900; line-height: 1.02; color: #0f172a; margin-bottom: 8px; letter-spacing: -1px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 1.5px; }
+    .subtitle-cn { font-size: 18px; color: #334155; letter-spacing: 0.5px; margin-top: 4px; }
+
+    /* 一句话价值主张 */
+    .value-prop {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18) 0%, rgba(34, 197, 94, 0.06) 100%);
+      border-radius: 16px; padding: 18px; position: relative; overflow: hidden; z-index: 2;
+      backdrop-filter: blur(6px);
+    }
+    .value-prop::before {
+      content: 'GLOBAL'; position: absolute; font-size: 220px; font-weight: 900; color: rgba(34, 197, 94, 0.08);
+      right: -15px; top: -35px; z-index: 0; transform: rotate(12deg);
+    }
+    .value-title { font-size: 22px; font-weight: 900; color: #0f172a; margin-bottom: 6px; position: relative; z-index: 2; }
+    .value-text { font-size: 16px; line-height: 1.45; color: #334155; position: relative; z-index: 2; }
+    .em { color: #22c55e; font-weight: 700; }
+
+    /* 八个坑：2×4 网格布局 */
+    .pitfalls {
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; gap: 14px;
+      position: relative; z-index: 2;
+    }
+    .pit-card {
+      border-radius: 16px; padding: 16px; position: relative; overflow: hidden; backdrop-filter: blur(8px);
+      min-height: 120px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .pit-card::before { /* 背景大号编号 */
+      position: absolute; font-size: 200px; font-weight: 900; z-index: 0; right: -10px; top: -25px; opacity: 0.08; color: currentColor;
+      content: attr(data-num);
+    }
+    .pit-content { position: relative; z-index: 2; }
+    .pit-badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; display: inline-block; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+    .pit-title { font-size: 22px; font-weight: 900; color: #0f172a; }
+    .pit-sub { font-size: 10px; color: #64748b; letter-spacing: 1px; text-transform: uppercase; }
+    .pit-desc { font-size: 15px; line-height: 1.38; color: #334155; margin-top: 4px; }
+    .key { font-weight: 700; }
+
+    /* 卡片主题色（保持与既有风格一致） */
+    .c-blue   { color: #3b82f6; background: linear-gradient(135deg, rgba(59,130,246,0.18) 0%, rgba(59,130,246,0.06) 100%); }
+    .c-green  { color: #22c55e; background: linear-gradient(135deg, rgba(34,197,94,0.18) 0%, rgba(34,197,94,0.06) 100%); }
+    .c-amber  { color: #f59e0b; background: linear-gradient(135deg, rgba(245,158,11,0.18) 0%, rgba(245,158,11,0.06) 100%); }
+    .c-purple { color: #a855f7; background: linear-gradient(135deg, rgba(168,85,247,0.18) 0%, rgba(168,85,247,0.06) 100%); }
+    .c-red    { color: #ef4444; background: linear-gradient(135deg, rgba(239,68,68,0.18) 0%, rgba(239,68,68,0.06) 100%); }
+    .c-sky    { color: #0ea5e9; background: linear-gradient(135deg, rgba(14,165,233,0.18) 0%, rgba(14,165,233,0.06) 100%); }
+
+    .c-blue   .pit-badge { background: rgba(59,130,246,0.12); color: #1d4ed8; }
+    .c-green  .pit-badge { background: rgba(34,197,94,0.12); color: #15803d; }
+    .c-amber  .pit-badge { background: rgba(245,158,11,0.12); color: #b45309; }
+    .c-purple .pit-badge { background: rgba(168,85,247,0.12); color: #7e22ce; }
+    .c-red    .pit-badge { background: rgba(239,68,68,0.12); color: #b91c1c; }
+    .c-sky    .pit-badge { background: rgba(14,165,233,0.12); color: #0369a1; }
+
+    /* 底部总结 */
+    .bottom-summary {
+      background: linear-gradient(135deg, rgba(99,102,241,0.16) 0%, rgba(99,102,241,0.06) 100%);
+      border-radius: 12px; padding: 16px; position: relative; overflow: hidden; z-index: 2; backdrop-filter: blur(5px);
+    }
+    .bottom-summary::before { content: 'MAP'; position: absolute; font-size: 220px; font-weight: 900; color: rgba(99,102,241,0.08); top: -30px; right: -15px; z-index: 0; }
+    .summary-title { font-size: 12px; font-weight: 800; color: #6366f1; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px; position: relative; z-index: 2; }
+    .summary-content { font-size: 15px; line-height: 1.42; color: #334155; position: relative; z-index: 2; }
+    .summary-highlight { font-weight: 700; color: #6366f1; }
+    .credit { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 11px; color: #94a3b8; letter-spacing: 1px; z-index: 2; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="eyebrow">GLOBAL EXPEDITION</div>
+      <h1 class="main-title">出海大迁徙</h1>
+      <div class="subtitle-en">OUTBOUND MIGRATION PLAYBOOK</div>
+      <div class="subtitle-cn">刘润年度演讲2025：进化的力量 · 出海避坑地图</div>
+    </header>
+
+    <!-- 一句话价值主张 -->
+    <section class="value-prop">
+      <div class="value-title">一句话：不出海就出局，但要先拿到“避坑地图”</div>
+      <div class="value-text">内容来自一线先行者的血泪复盘：<span class="em">三个盲区</span>、<span class="em">八个坑</span>。先校准心态，再优化战术，最后升级格局；每一步都为长期主义赢得尊重。</div>
+    </section>
+
+    <!-- 八个坑：2×4网格 -->
+    <section class="pitfalls">
+      <!-- 01 心态盲区 · 故乡的地图 -->
+      <div class="pit-card c-blue" data-num="1">
+        <div class="pit-content">
+          <span class="pit-badge">心态盲区</span>
+          <div class="pit-title">故乡的地图</div>
+          <div class="pit-sub">DON'T PROJECT YOUR HOMELAND</div>
+          <div class="pit-desc">别用“我们走过的路”去导航世界。印尼由<span class="key">17000+岛屿</span>，管道成本高，<span class="key">煤气罐</span>反而是当下最优解——<span class="key">合适的才是最好的</span>。</div>
+        </div>
+      </div>
+
+      <!-- 02 心态盲区 · 一把尺管理 -->
+      <div class="pit-card c-green" data-num="2">
+        <div class="pit-content">
+          <span class="pit-badge">心态盲区</span>
+          <div class="pit-title">一把尺管理</div>
+          <div class="pit-sub">RESPECT OVER MONEY</div>
+          <div class="pit-desc">全球员工不能用一把尺。肯尼亚重视<span class="key">族群荣耀</span>，敲锣打鼓送奖状，比发奖金更有效——管理的尺子叫<span class="key">尊重</span>。</div>
+        </div>
+      </div>
+
+      <!-- 03 战术盲区 · 刻舟的执念 -->
+      <div class="pit-card c-amber" data-num="3">
+        <div class="pit-content">
+          <span class="pit-badge">战术盲区</span>
+          <div class="pit-title">刻舟的执念</div>
+          <div class="pit-sub">DESIGN FOR THEM</div>
+          <div class="pit-desc">别卖“我有什么”，要做“你要什么”。例：海尔<span class="key">宽电压冰箱</span>应对180–260V；雅迪<span class="key">防腐抗紫外线特供版</span>适配越南。</div>
+        </div>
+      </div>
+
+      <!-- 04 战术盲区 · 焦土式竞争 -->
+      <div class="pit-card c-purple" data-num="4">
+        <div class="pit-content">
+          <span class="pit-badge">战术盲区</span>
+          <div class="pit-title">焦土式竞争</div>
+          <div class="pit-sub">DON'T BURN THE BATTLEFIELD</div>
+          <div class="pit-desc">掠夺性低价会毁掉售后与口碑。90年代<span class="key">摩托车大败局</span>是教训；五菱印尼选择<span class="key">长期主义</span>：别为赢下战役而烧掉战场。</div>
+        </div>
+      </div>
+
+      <!-- 05 战术盲区 · 淘金客心态 -->
+      <div class="pit-card c-red" data-num="5">
+        <div class="pit-content">
+          <span class="pit-badge">战术盲区</span>
+          <div class="pit-title">淘金客心态</div>
+          <div class="pit-sub">LEAVE VALUE, NOT JUST PROFIT</div>
+          <div class="pit-desc">当地人在分辨你是不是<span class="key">共生伙伴</span>。印尼毛巾看似机会，却可能导致<span class="key">底层失业</span>。至少留下<span class="key">税收/就业/技术</span>之一。</div>
+        </div>
+      </div>
+
+      <!-- 06 格局盲区 · 荒野的恐惧 -->
+      <div class="pit-card c-sky" data-num="6">
+        <div class="pit-content">
+          <span class="pit-badge">格局盲区</span>
+          <div class="pit-title">荒野的恐惧</div>
+          <div class="pit-sub">COMPLEXITY IS THE MOAT</div>
+          <div class="pit-desc">别只走别人走过的路。肯尼亚电商“三难”靠<span class="key">提货点</span>、<span class="key">M‑Pesa预付</span>、<span class="key">生态合作</span>解决——复杂性才是护城河。</div>
+        </div>
+      </div>
+
+      <!-- 07 格局盲区 · 合规的短板 -->
+      <div class="pit-card c-blue" data-num="7">
+        <div class="pit-content">
+          <span class="pit-badge">格局盲区</span>
+          <div class="pit-title">合规的短板</div>
+          <div class="pit-sub">ESG IS YOUR TICKET</div>
+          <div class="pit-desc"><span class="key">环境/社会/治理</span>是入场券。例：丰益国际用“空中之眼”证明环保；英国<span class="key">司机工时</span>、肯尼亚<span class="key">社保</span>、契约诚信都要达标。</div>
+        </div>
+      </div>
+
+      <!-- 08 终极提醒 · 遥控式出海 -->
+      <div class="pit-card c-green" data-num="8">
+        <div class="pit-content">
+          <span class="pit-badge">终极提醒</span>
+          <div class="pit-title">遥控式出海</div>
+          <div class="pit-sub">FOUNDER MUST GO</div>
+          <div class="pit-desc">市场报告与远程指挥，替代不了创始人<span class="key">肉身出海</span>的体感。你可以不投资、不建厂，<span class="key">但一定要出去看看</span>。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部总结 -->
+    <section class="bottom-summary">
+      <div class="summary-title">CORE TAKEAWAY</div>
+      <div class="summary-content">从心态到战术，再到格局——<span class="summary-highlight">八坑避坑地图</span>帮你在出海路上少迷茫、多笃定。<span class="summary-highlight">先尊重，再适配，终以长期主义赢得当地人的欢迎与信任。</span></div>
+    </section>
+    <div class="credit">制图 by @作者名·账号名</div>
+  </div>
+</body>
+</html>

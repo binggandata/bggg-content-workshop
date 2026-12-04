@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nano Banana 访谈要点信息图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,'Noto Sans SC',sans-serif;
+      background:#f8fafc; color:#0f172a; overflow:hidden; display:flex; align-items:center; justify-content:center; min-height:100vh; }
+    .container { width:900px; height:1200px; background:#fff; position:relative; padding:36px; display:flex; flex-direction:column; gap:26px; border-radius:16px; box-shadow:0 20px 25px -5px rgba(2,6,23,.12), 0 10px 10px -5px rgba(2,6,23,.06); overflow:hidden; }
+    /* 巨大品牌◆ */
+    .container::before{ content:'◆'; position:absolute; font-size:460px; right:-70px; bottom:-110px; opacity:.06; transform:rotate(-18deg); z-index:0; }
+    /* 装饰大字 */
+    .container::after{ content:'NANO BANANA'; position:absolute; left:-40px; top:-60px; font-size:200px; font-weight:900; color:rgba(59,130,246,.06); letter-spacing:-2px; transform:rotate(-12deg); z-index:0; }
+
+    .header{ text-align:center; z-index:2; position:relative; padding:10px 0 6px; }
+    .eyebrow{ font-size:11px; letter-spacing:3px; color:#3b82f6; font-weight:600; text-transform:uppercase; margin-bottom:6px; }
+    .title{ font-size:66px; font-weight:900; letter-spacing:-1.5px; line-height:.95; color:#0f172a; }
+    .subtitle{ font-size:13px; color:#64748b; margin-top:6px; text-transform:uppercase; letter-spacing:2px; }
+
+    /* 布局区：上中下三带 */
+    .row{ display:grid; gap:18px; position:relative; z-index:2; }
+    .row.top{ grid-template-columns:1fr; }
+    .row.mid{ grid-template-columns:1fr 1fr; }
+    .row.bottom{ grid-template-columns:repeat(5,1fr); grid-auto-rows:1fr; }
+
+    .card{ border-radius:14px; padding:20px; overflow:hidden; position:relative; backdrop-filter:blur(6px); min-height:170px; display:flex; flex-direction:column; }
+    .card .ghost{ position:absolute; right:-6px; top:-12px; font-weight:900; font-size:120px; opacity:.06; }
+    .card .cap{ font-size:10px; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px; }
+    .card .h{ font-size:24px; font-weight:900; margin-bottom:8px; }
+    .card .p{ font-size:16px; line-height:1.6; color:#334155; }
+
+    /* 单模块香蕉装饰 */
+    .banana-bg::after{ content:'🍌'; position:absolute; right:10px; bottom:-8px; font-size:160px; opacity:0.3; transform:rotate(-10deg); pointer-events:none; }
+
+    /* 渐变主题 */
+    .g-blue{ background:linear-gradient(135deg, rgba(59,130,246,.16), rgba(59,130,246,.06)); }
+    .g-purple{ background:linear-gradient(135deg, rgba(168,85,247,.18), rgba(168,85,247,.06)); }
+    .g-green{ background:linear-gradient(135deg, rgba(16,185,129,.16), rgba(16,185,129,.06)); }
+    .g-amber{ background:linear-gradient(135deg, rgba(245,158,11,.18), rgba(245,158,11,.06)); }
+    .g-rose{ background:linear-gradient(135deg, rgba(244,63,94,.16), rgba(244,63,94,.05)); }
+
+    /* 特殊双列对比 */
+    .compare{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .pill{ font-size:15px; display:inline-block; padding:4px 8px; border-radius:999px; background:rgba(255,255,255,.65); color:#0f172a; font-weight:700; }
+
+    /* 17 项清单栅格 */
+    .grid17{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .tile{ background:rgba(255,255,255,.65); border-radius:10px; padding:10px; min-height:80px; position:relative; display:flex; flex-direction:column; gap:6px; }
+    .tile .no{ position:absolute; right:8px; top:6px; font-weight:800; font-size:20px; color:rgba(15,23,42,.18); }
+    .tile .name{ font-size:14px; font-weight:800; color:#0f172a; }
+    .tile .desc{ font-size:15px; line-height:1.35; color:#475569; }
+
+    .em{ color:#3b82f6; font-weight:800; }
+    .hl{ color:#10b981; font-weight:800; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="eyebrow">GEMINI 2.5 FLASH · INTERLEAVED GENERATION</div>
+      <h1 class="title">Nano Banana 到底强在哪？</h1>
+      <div class="subtitle">来自创作团队访谈的关键洞察 · 3:4 固定信息图</div>
+    </header>
+
+    <!-- 顶部：工作流与架构 -->
+    <section class="row top">
+      <div class="card g-blue banana-bg">
+        <div class="cap" style="color:#3b82f6">WORKFLOW SHIFT</div>
+        <div class="h">从“抽卡”到“持续性对话”</div>
+        <div class="p">传统生图依赖一次成图与不断重抽；Nano Banana 支持围绕同一张图进行连续指令，随时微调、接力式创作，记住上一轮的修改与上下文。</div>
+        <div class="compare" style="margin-top:8px;">
+          <div class="pill">抽卡：长提示词 + 多次重来</div>
+          <div class="pill">持续对话：同上下文连续编辑</div>
+        </div>
+      </div>
+      <div class="card g-purple">
+        <div class="ghost">ARCH</div>
+        <div class="cap" style="color:#a855f7">MULTIMODAL CORE</div>
+        <div class="h">原生多模态 + 交错生成</div>
+        <div class="p">图像生成与编辑融入同一多模态上下文（统一 Token 空间）。模型可处理「文本-图像」交错序列，在生成期就进行跨图约束，对人物与细节保持稳定一致。</div>
+      </div>
+    </section>
+
+    <!-- 中部：三小块 -->
+    <section class="row mid">
+      <div class="card g-green">
+        <div class="ghost">TEXT</div>
+        <div class="cap" style="color:#10b981">PROXY METRIC</div>
+        <div class="h">文字渲染 = 精准控制力</div>
+        <div class="p">把「文字渲染是否准确」作为客观代理指标：学会写好字，意味着模型在像素级结构与高频细节上的控制提升，整体画质随之进步。</div>
+      </div>
+      <div class="card g-rose">
+        <div class="ghost">FUSE</div>
+        <div class="cap" style="color:#f43f5e">MULTI-IMAGE FUSION</div>
+        <div class="h">多图融合与世界模型</div>
+        <div class="p">同一上下文中建立多张图的统一语义表示，顺序生成时持续对齐，减少“贴纸感”。结合更强“世界常识”，风格与实拍场景可被合理匹配。</div>
+      </div>
+    </section>
+
+    <!-- 核心特性与实践要点（精简版） -->
+    <section class="card g-amber" style="min-height:300px;">
+      <div class="ghost">CORE</div>
+      <div class="cap" style="color:#f59e0b">TOP 4 TAKEAWAYS</div>
+      <div class="h">Nano Banana 核心要点（精简版）</div>
+      <div class="grid17" style="margin-top:12px;">
+        <div class="tile"><div class="no">01</div><div class="name">持续性对话</div><div class="desc">围绕同一张图多轮细调，记住上下文与历史修改。</div></div>
+        <div class="tile"><div class="no">02</div><div class="name">原生多模态</div><div class="desc">在统一上下文内理解-生成-编辑，处理交错序列。</div></div>
+        <div class="tile"><div class="no">03</div><div class="name">人物一致性</div><div class="desc">跨轮次保持主体特征与风格稳定，适合商业改图。</div></div>
+        <div class="tile"><div class="no">04</div><div class="name">多图融合</div><div class="desc">建立统一语义表示并持续对齐，减少“贴纸感”。</div></div>
+      </div>
+      <!-- 用户要求：不在图内展示版式优化说明，已删除此段文字 -->
+    </section>
+  </div>
+</body>
+</html>

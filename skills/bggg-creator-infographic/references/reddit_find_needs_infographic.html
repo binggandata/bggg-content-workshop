@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reddit 找真需求 · 信息图</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #f8fafc; color: #0f172a; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+
+        .container {
+            width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+            border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+
+        /* 巨大◆标识 + 背景装饰文字 */
+        .container::before {
+            content: '◆'; position: absolute; font-size: 380px; line-height: 1;
+            right: -60px; bottom: -80px; opacity: 0.06; z-index: 0; transform: rotate(-12deg);
+        }
+        .container::after {
+            content: 'REDDIT'; position: absolute; font-size: 240px; font-weight: 900;
+            color: rgba(59,130,246,0.06); left: -30px; top: -50px; z-index: 0; transform: rotate(-8deg);
+        }
+
+        /* 头部 */
+        .brand-bar { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
+        .tag-pill { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #2563eb; background: rgba(37,99,235,0.08); padding: 6px 10px; border-radius: 999px; backdrop-filter: blur(4px); }
+        .header { text-align: left; padding: 6px 0 10px; position: relative; z-index: 2; }
+        .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #3b82f6; margin-bottom: 6px; }
+        .main-title { font-size: 68px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; color: #0f172a; margin-bottom: 6px; }
+        .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+        /* 模块通用样式 */
+        .module { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: rgba(248,250,252,0.72); backdrop-filter: blur(8px); }
+        .module .m-num { position: absolute; font-size: 150px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+        .module-title { font-size: 26px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+        .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; color: #2563eb; }
+        .module-body { font-size: 15px; line-height: 1.4; color: #334155; }
+
+        /* 渐变主题色块 */
+        .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.06)); }
+        .accent-amber { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+        .accent-purple { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+
+        /* 分区布局 */
+        .value-prop { position: relative; z-index: 2; }
+        .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; z-index: 2; }
+        .hl-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px); }
+        .hl-card .num { position: absolute; font-weight: 900; font-size: 110px; opacity: 0.08; right: -6px; top: -18px; }
+        .hl-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+        .hl-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+        .hl-desc { font-size: 14px; line-height: 1.35; color: #475569; }
+        .hl-1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+        .hl-1 .hl-sub { color: #3b82f6; } .hl-1 .num { color: #3b82f6; }
+        .hl-2 { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+        .hl-2 .hl-sub { color: #6366f1; } .hl-2 .num { color: #6366f1; }
+        .hl-3 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+        .hl-3 .hl-sub { color: #f59e0b; } .hl-3 .num { color: #f59e0b; }
+
+        .workflow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; position: relative; z-index: 2; }
+        .cell { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 12px; }
+        .cell h4 { font-size: 16px; font-weight: 800; margin-bottom: 4px; color: #1f2937; }
+        .cell p { font-size: 13px; line-height: 1.35; color: #475569; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+
+        /* 行距与字距 */
+        .tight { letter-spacing: -0.2px; }
+
+        /* 确保单屏不滚动：控制各区块高度与内边距 */
+        .compact { padding: 18px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 品牌与头部 -->
+    <div class="brand-bar">
+        <div class="tag-pill">REDDIT GROWTH · BY 作者名</div>
+    </div>
+
+    <header class="header">
+        <div class="eyebrow">PAIN-POINT FIRST</div>
+        <h1 class="main-title">出海第一站：<br>到<span style="color:#e53e3e;">Reddit</span>找用户的真需求</h1>
+        <div class="subtitle-en">Real Signals • Pain Points • Actionable Product Directions</div>
+    </header>
+
+    <!-- 一句话价值主张 -->
+    <section class="module accent-amber value-prop compact">
+        <div class="m-num">01</div>
+        <div class="module-title">为什么是 Reddit？</div>
+        <div class="module-sub">WHY REDDIT MATTERS</div>
+        <div class="module-body">
+            不是“定量问卷”，而是<strong class="tight" style="color:#f59e0b">真实情绪 + 场景化吐槽</strong>：用户直接描述问题与行为冲突，能快速定位<strong class="tight" style="color:#2563eb">刺痛点</strong>与可产品化方向。
+        </div>
+    </section>
+
+    <!-- 成功案例概览（三卡） -->
+    <section class="module accent-blue compact">
+        <div class="m-num">02</div>
+        <div class="module-title">成功案例概览</div>
+        <div class="module-sub">CASE SNAPSHOTS</div>
+        <div class="highlights">
+            <div class="hl-card hl-1">
+                <div class="num">A</div>
+                <div class="hl-title">PETKIT 称重冲突</div>
+                <div class="hl-sub">SENSOR LOGIC ISSUE</div>
+                <div class="hl-desc">猫头重量误触暂停，暴露“传感器位置/算法”与进食行为冲突 → 优化感应逻辑或改称重位置。</div>
+            </div>
+            <div class="hl-card hl-2">
+                <div class="num">B</div>
+                <div class="hl-title">Notion AI 痛点</div>
+                <div class="hl-sub">AUTOMATION & COLLAB</div>
+                <div class="hl-desc">自动化弱、协作不稳、检索低效 → 官方上线 AI 辅助自动化、协作提速与更智能搜索。</div>
+            </div>
+            <div class="hl-card hl-3">
+                <div class="num">C</div>
+                <div class="hl-title">AI 会议转录</div>
+                <div class="hl-sub">LOCAL RECORDING NEEDS</div>
+                <div class="hl-desc">个人用户偏好“本地录音+长时转写+自动摘要+分辨说话者”，避开复杂远程集成与高价门槛。</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 四步实操流程（2x2网格） -->
+    <section class="module accent-blue compact">
+        <div class="m-num">03</div>
+        <div class="module-title">进阶实操：四步抓真需</div>
+        <div class="module-sub">WORKFLOW FOR NEED MINING</div>
+        <div class="module-body">
+            <div class="workflow">
+                <div class="cell">
+                    <h4>① 社区矩阵</h4>
+                    <p>锁定垂类 + 相关社区（如 r/pets、r/homeautomation、r/BuyItForLife、r/AskVet）。</p>
+                </div>
+                <div class="cell">
+                    <h4>② 关键词聆听</h4>
+                    <p>以“问题场景”检索高情绪/高互动内容：<span class="tight">[产品名] + problem/jammed/hate</span>。</p>
+                </div>
+                <div class="cell">
+                    <h4>③ 潜在渴望</h4>
+                    <p>捕捉愿望表达：<span class="tight">wish it had / ideal / perfect</span> → 创新功能。</p>
+                </div>
+                <div class="cell">
+                    <h4>④ 多维验证</h4>
+                    <p>交叉工具：Google Trends、Amazon 差评、Semrush/Ahrefs、Meta Ad Library 等。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 搜索模板与方法提示（两列） -->
+    <section class="module accent-purple compact">
+        <div class="m-num">04</div>
+        <div class="module-title">搜索模板与方法提示</div>
+        <div class="module-sub">SEARCH PLAYBOOK</div>
+        <div class="module-body">
+            <div class="grid">
+                <div class="cell">
+                    <h4>关键词模板</h4>
+                    <p><span class="tight">[产品/品类] + problem / jammed / hate</span><br><span class="tight">[产品/品类] + wish it had / ideal</span></p>
+                </div>
+                <div class="cell">
+                    <h4>入口与技巧</h4>
+                    <p>Reddit Communities 搜索；Google 直达：<span class="tight">site:reddit.com "关键词"</span>。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+
+</div>
+</body>
+</html>

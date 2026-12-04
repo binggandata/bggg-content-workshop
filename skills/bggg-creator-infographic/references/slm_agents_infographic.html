@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小模型时代：更聪明的智能体架构</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* 巨型装饰：品牌◆与 SLM 文本 */
+    .container::before { /* 巨大◆标识 - 右下角背景层 */
+      content: '◆'; position: absolute; font-size: 420px; line-height: 1;
+      right: -40px; bottom: -120px; opacity: 0.06; z-index: 0; transform: rotate(12deg);
+      pointer-events: none;
+    }
+    .container::after { /* SLM 巨型装饰文本 */
+      content: 'SLM'; position: absolute; font-size: 280px; font-weight: 900;
+      color: rgba(37, 99, 235, 0.06); right: -10px; top: -40px; z-index: 0; transform: rotate(-6deg);
+    }
+
+    /* 顶部标题区 */
+    .header { text-align: left; padding: 6px 0 8px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+    .main-title { font-size: 68px; font-weight: 900; line-height: 0.95; letter-spacing: -2px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* 一句话价值主张 */
+    .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 48%, rgba(255,255,255,0.6) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .value-prop::before { content: 'WHY'; position: absolute; font-size: 220px; font-weight: 900; color: rgba(37,99,235,0.06); left: -10px; top: -40px; z-index: 0; }
+    .value-title { font-size: 30px; font-weight: 900; margin-bottom: 6px; }
+    .value-text { font-size: 16px; line-height: 1.45; color: #334155; }
+    .em { color: #2563eb; font-weight: 800; }
+
+    /* 三大亮点（为什么重要） */
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .hl-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px);
+      background: rgba(248,250,252,0.72);
+    }
+    .hl-card .num { position: absolute; font-weight: 900; font-size: 120px; opacity: 0.08; right: -6px; top: -18px; }
+    .hl-title { font-size: 22px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .hl-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .hl-desc { font-size: 14px; line-height: 1.35; color: #475569; }
+    .hl-1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .hl-1 .hl-sub { color: #3b82f6; } .hl-1 .num { color: #3b82f6; }
+    .hl-2 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .hl-2 .hl-sub { color: #10b981; } .hl-2 .num { color: #10b981; }
+    .hl-3 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+    .hl-3 .hl-sub { color: #f59e0b; } .hl-3 .num { color: #f59e0b; }
+
+    /* 概念与对比（什么是 & 新旧范式） */
+    .two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 150px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 26px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; color: #2563eb; }
+    .module-body { font-size: 15px; line-height: 1.4; color: #334155; }
+    .muted { color: #64748b; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.15), rgba(100,116,139,0.05)); }
+
+    .badge-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .badge { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #1f2937; }
+    .tight { letter-spacing: -0.2px; }
+
+    /* 迁移流程（怎么用） */
+    .steps-header { position: relative; z-index: 2; padding: 0 2px; }
+    .steps-header .module-title { font-size: 26px; font-weight: 900; color: #0f172a; }
+    .steps-header .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #6366f1; }
+    .grid-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; position: relative; z-index: 2; }
+     .step { border-radius: 14px; padding: 14px; background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); position: relative; overflow: hidden; }
+     .step .idx { position: absolute; font-size: 100px; font-weight: 900; opacity: 0.08; right: -6px; top: -18px; color: #6366f1; }
+     .step h4 { font-size: 18px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+     .step p { font-size: 13px; line-height: 1.35; color: #475569; }
+
+    /* 结果与提醒 */
+    .results { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .pill { position: absolute; top: 18px; right: 18px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #fff; background: linear-gradient(135deg,#2563eb,#6366f1); padding: 6px 10px; border-radius: 999px; }
+    .cta { border-radius: 16px; padding: 20px; background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(239,68,68,0.06)); position: relative; overflow: hidden; }
+    .cta::before { content: 'NOW'; position: absolute; font-size: 200px; font-weight: 900; color: rgba(239,68,68,0.06); left: -10px; top: -40px; }
+    .cta h3 { font-size: 26px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .cta p { font-size: 15px; line-height: 1.4; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部标题 -->
+    <header class="header">
+      <div class="eyebrow">AGENT ARCHITECTURE</div>
+      <h1 class="main-title">小模型时代：更聪明的智能体</h1>
+      <div class="subtitle-en">Small Language Models • Fast • Cheap • Reliable • Tool-first</div>
+    </header>
+
+    <!-- 一句话价值主张（什么是 & 为什么重要 概览） -->
+    <section class="value-prop">
+      <div class="value-title">一句话：更快、更省、更可控</div>
+      <div class="value-text">
+        小模型（SLM）能在<span class="em">消费级硬件</span>上低延迟运行，<span class="em">成本更低</span>、<span class="em">能耗更小</span>、<span class="em">响应更快</span>，在智能体的<span class="em">重复、可预测、范围明确</span>任务上表现不输甚至优于大模型。
+      </div>
+    </section>
+
+    <!-- 三大亮点（为什么重要） -->
+    <section class="highlights">
+      <div class="hl-card hl-1">
+        <div class="num">01</div>
+        <div class="hl-title">效率与成本</div>
+        <div class="hl-sub">10–30X CHEAPER</div>
+        <div class="hl-desc">推理 <span class="tight">10–30×</span> 更便宜；更低能耗；更快响应；本地部署与迭代更容易。</div>
+      </div>
+      <div class="hl-card hl-2">
+        <div class="num">02</div>
+        <div class="hl-title">对齐与可靠性</div>
+        <div class="hl-sub">STRICT OUTPUT</div>
+        <div class="hl-desc">更容易对齐 <span class="tight">JSON / XML / 代码</span> 等严格格式，适合工具链与自动化。</div>
+      </div>
+      <div class="hl-card hl-3">
+        <div class="num">03</div>
+        <div class="hl-title">小而强</div>
+        <div class="hl-sub">SMALL ≠ WEAK</div>
+        <div class="hl-desc">Phi‑3 / Nemotron‑H / SmolLM2 等在工具使用、指令跟随、推理上<em class="em">不输旧一代大模型</em>。</div>
+      </div>
+    </section>
+
+    <!-- 概念与对比（什么是 & 新旧范式） -->
+    <section class="two-col">
+      <div class="module accent-blue">
+        <div class="m-num">04</div>
+        <div class="module-title">什么是 SLM</div>
+        <div class="module-sub">WHAT IS A SMALL LANGUAGE MODEL</div>
+        <div class="module-body">
+          体量更小、延迟更低、硬件门槛更低的语言模型。<span class="em">适配智能体</span>的高频、可重复子任务：如提取、摘要、模板生成、工具调用等。
+          <div class="badge-row">
+            <div class="badge">LoRA / QLoRA <span class="muted">快速微调</span></div>
+            <div class="badge">本地可部署 <span class="muted">更可控</span></div>
+            <div class="badge">严格格式 <span class="muted">更稳</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="module accent-slate">
+        <div class="m-num">05</div>
+        <div class="module-title">范式切换</div>
+        <div class="module-sub">FROM MONOLITHIC TO MODULAR</div>
+        <div class="module-body">
+          旧：所有任务一股脑丢给超大模型。<br/>
+          新：<span class="em">SLM 优先</span>处理常规子任务，<span class="em">仅在必要时</span>回退到 LLM。<br/>
+          结果：成本更低、可控性更高、<span class="tight">可调试性更强</span>。
+        </div>
+      </div>
+    </section>
+
+    <!-- 迁移流程（怎么用） -->
+    <!-- 应用场景标题 -->
+    <div class="steps-header">
+      <div class="module-title">应用场景</div>
+      <div class="module-sub">APPLICATION SCENARIOS</div>
+    </div>
+    
+    <section class="grid-steps">
+       <div class="step">
+         <div class="idx">01</div>
+         <h4>记录调用</h4>
+         <p>系统化记录智能体调用日志与数据分布。</p>
+       </div>
+       <div class="step">
+         <div class="idx">02</div>
+         <h4>聚类任务</h4>
+         <p>基于日志将任务按模式与难度聚类。</p>
+       </div>
+       <div class="step">
+         <div class="idx">03</div>
+         <h4>微调 SLM</h4>
+         <p>用 LoRA/QLoRA 快速适配高频场景。</p>
+       </div>
+       <div class="step">
+         <div class="idx">04</div>
+         <h4>替换调用</h4>
+         <p>将可覆盖子任务替换为 SLM 流水线。</p>
+       </div>
+       <div class="step">
+         <div class="idx">05</div>
+         <h4>持续迭代</h4>
+         <p>监控、回收数据、滚动优化策略。</p>
+       </div>
+     </section>
+
+    <!-- 结果与提醒 -->
+    <section class="results">
+      <div class="module accent-blue" style="position: relative;">
+        <div class="pill">REAL-WORLD</div>
+        <div class="m-num">06</div>
+        <div class="module-title">落地替换比例</div>
+        <div class="module-sub">REPLACEMENT RATES</div>
+        <div class="module-body">
+          MetaGPT：<span class="em">60%</span> 可替换 LLM 调用；Cradle：<span class="em">70%</span>；Open Operator：<span class="em">40%</span>。趋势仍在上升。
+        </div>
+      </div>
+      <div class="cta">
+        <h3>别等趋势掉头</h3>
+        <p>现在就是窗口期。用 SLM 做默认引擎，<span class="em">只在必要时</span>调用 LLM——这是更便宜、更快、更稳的智能体架构。</p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

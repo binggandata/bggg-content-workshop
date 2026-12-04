@@ -1,0 +1,30 @@
+{
+  "name": "bggg-content-workshop",
+  "version": "2.0.0",
+  "private": true,
+  "description": "公众号内容团队的本地写作工作台：多账号、写作 Agent、派活审稿、一键排版",
+  "license": "CC-BY-NC-SA-4.0",
+  "author": "binggandata",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/binggandata/bggg-content-workshop.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/build.mjs && node dist/server.cjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/lang-html": "^6.4.9",
+    "@codemirror/lang-markdown": "^6.3.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "codemirror": "^6.0.1",
+    "esbuild": "^0.24.0",
+    "marked": "^14.1.4",
+    "preact": "^10.24.3",
+    "yaml": "^2.6.1"
+  }
+}

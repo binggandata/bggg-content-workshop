@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>公众号选题评估 · 四大指标 · 信息图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 1200px; height: 820px; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden; isolation: isolate;
+    }
+
+    /* 巨型装饰：品牌◆与 背景文字 */
+    .container::before { /* 巨大◆标识 - 右下角背景层 */
+      content: '◆'; position: absolute; font-size: 520px; line-height: 1;
+      right: -60px; bottom: -160px; opacity: 0.06; z-index: 0; transform: rotate(12deg);
+      pointer-events: none;
+    }
+    .container::after { /* 巨型装饰文本 */
+      content: '指标'; position: absolute; font-size: 280px; font-weight: 900; letter-spacing: -6px;
+      color: rgba(59,130,246,0.06); top: -50px; left: -30px; z-index: 0; transform: rotate(-10deg);
+      pointer-events: none;
+    }
+
+    /* 头部区域 */
+    .header { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; }
+    .title-block { display: flex; flex-direction: column; gap: 6px; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #3b82f6; }
+    .main-title { font-size: 60px; font-weight: 900; letter-spacing: -2px; line-height: 1.0; white-space: nowrap; }
+    .subtitle { font-size: 12px; color: #64748b; }
+    .logic-block { position: relative; z-index: 2; border-radius: 14px; padding: 16px; backdrop-filter: blur(6px); background: rgba(248,250,252,0.78); }
+    .logic-block::before { content: '逻辑'; position: absolute; font-size: 140px; font-weight: 900; color: rgba(148,163,184,0.08); right: -10px; top: -28px; }
+    .logic-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .logic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .logic-item { background: rgba(255,255,255,0.7); border-radius: 10px; padding: 10px; font-size: 14px; line-height: 1.35; color: #475569; }
+    .accent { color: #3b82f6; font-weight: 800; }
+    .ok { color: #10b981; font-weight: 800; }
+    .warn { color: #ef4444; font-weight: 800; }
+
+    /* 指标网格（2x2） */
+    .metrics { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 18px; }
+    .card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px); }
+    .card .num { position: absolute; font-weight: 900; font-size: 120px; opacity: 0.08; right: -6px; top: -18px; }
+    .card .icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.75); box-shadow: 0 2px 8px rgba(2,6,23,0.08); margin-bottom: 8px; }
+    .card h3 { font-size: 22px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .card .sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .card p { font-size: 14px; line-height: 1.35; color: #475569; }
+    .card .formula { font-size: 12px; color: #334155; margin-top: 8px; }
+
+    .rate { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .rate .num, .rate .sub { color: #3b82f6; }
+
+    .virality { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .virality .num, .virality .sub { color: #10b981; }
+
+    .value { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+    .value .num, .value .sub { color: #f59e0b; }
+
+    .hotness { background: linear-gradient(135deg, rgba(168,85,247,0.16), rgba(168,85,247,0.06)); }
+    .hotness .num, .hotness .sub { color: #a855f7; }
+
+    /* 示例对比与应用 */
+    .bottom { position: relative; z-index: 2; display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+    .example { border-radius: 14px; padding: 16px; backdrop-filter: blur(6px); background: rgba(255,255,255,0.78); position: relative; overflow: hidden; }
+    .example::before { content: '对比'; position: absolute; font-size: 120px; font-weight: 900; color: rgba(234,179,8,0.08); right: -8px; top: -20px; }
+    .example h4 { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
+    .example p { font-size: 14px; color: #475569; }
+    .example-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .ex-item { background: linear-gradient(135deg, rgba(234,179,8,0.16), rgba(234,179,8,0.06)); border-radius: 10px; padding: 10px; }
+    .ex-item h5 { font-size: 14px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .ex-item .ex-num { font-size: 12px; color: #64748b; }
+    .bar { height: 8px; border-radius: 6px; background: rgba(234,179,8,0.25); overflow: hidden; margin-top: 8px; }
+    .bar > span { display: block; height: 100%; background: #f59e0b; }
+
+    .apply { border-radius: 14px; padding: 16px; backdrop-filter: blur(6px); background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(59,130,246,0.04)); position: relative; overflow: hidden; }
+    .apply::before { content: 'TOP-N'; position: absolute; font-size: 100px; font-weight: 900; color: rgba(59,130,246,0.08); right: -10px; top: -20px; }
+    .apply h4 { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
+    .apply p { font-size: 14px; color: #334155; }
+
+    /* SVG 图标统一样式 */
+    .svg { width: 22px; height: 22px; }
+    .blue { color: #3b82f6; }
+    .green { color: #10b981; }
+    .amber { color: #f59e0b; }
+    .purple { color: #a855f7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 头部：标题与核心逻辑 -->
+    <div class="header">
+      <div class="title-block">
+        <div class="eyebrow">SELECTION METRICS · CONTENT ANALYTICS</div>
+        <div class="main-title">公众号选题评估：四大指标体系</div>
+        <div class="subtitle">Fixed 4:3 · Single-screen · Cookie Brand Accent</div>
+      </div>
+    </div>
+
+    <!-- 指标卡片（2×2） -->
+    <div class="metrics">
+      <div class="card rate">
+        <div class="num">01</div>
+        <div class="icon">
+          <!-- Heart + Eye icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="svg blue" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 21s-6-4.35-9-7.5C1.5 11.15 3.5 7 7 7c2 0 3 1.5 5 3 2-1.5 3-3 5-3 3.5 0 5.5 4.15 4 6.5C18 16.65 12 21 12 21Z" stroke-width="1.5"/>
+            <circle cx="19" cy="5" r="2" fill="currentColor" />
+          </svg>
+        </div>
+        <h3>互动率（Engagement Rate）</h3>
+        <div class="sub">Every 1000 reads · Light interactions</div>
+        <p>衡量内容吸引轻度互动的能力（点赞、在看）。数值越高，说明标题与内容更能激发即时共鸣。</p>
+        <div class="formula">公式： (点赞数 + 在看数) ÷ 阅读量 × 1000</div>
+      </div>
+
+      <div class="card virality">
+        <div class="num">02</div>
+        <div class="icon">
+          <!-- Share arrow icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="svg green" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 12v6a2 2 0 0 0 2 2h12" stroke-width="1.5"/>
+            <path d="M12 16l8-8" stroke-width="1.5"/>
+            <path d="M14 6h6v6" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h3>传播指数（Virality Index）</h3>
+        <div class="sub">Share-weighted · Social currency</div>
+        <p>衡量“裂变/破圈”能力。转发赋予更高权重（×2），在看也具备传播属性，能提前发现爆款潜力。</p>
+        <div class="formula">公式： (转发×2 + 在看) ÷ 阅读量 × 1000</div>
+      </div>
+
+      <div class="card value">
+        <div class="num">03</div>
+        <div class="icon">
+          <!-- Bookmark + Comment icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="svg amber" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 4h12v16l-6-4-6 4V4Z" stroke-width="1.5"/>
+            <circle cx="7" cy="19" r="2" fill="currentColor" />
+          </svg>
+        </div>
+        <h3>内容价值指数（Content Value Index）</h3>
+        <div class="sub">Depth & Utility · Keep & Discuss</div>
+        <p>衡量长期价值与深度影响。收藏（×2）代表高认可与“反复读”，评论体现深度思考与互动意愿。</p>
+        <div class="formula">公式： (收藏×2 + 评论) ÷ 阅读量 × 1000</div>
+      </div>
+
+      <div class="card hotness">
+        <div class="num">04</div>
+        <div class="icon">
+          <!-- Flame/Gauge icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="svg purple" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3c3 3 6 4 6 8a6 6 0 1 1-12 0c0-2 1-3 2.5-4.5C9 5 10 4 12 3Z" stroke-width="1.5"/>
+            <path d="M12 9c1 1 2 1.5 2 3a2 2 0 1 1-4 0c0-.8.4-1.3 1-2" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h3>综合热度分（Overall Hotness）</h3>
+        <div class="sub">Weighted sum · One score to rank</div>
+        <p>创建一个可排序的综合分数，用于快速筛选整体表现最优的文章，便于进行 Top-N 分析。</p>
+        <div class="formula">公式： (赞×1 + 在看×2 + 评×3 + 收×4 + 转×5) ÷ 阅读量 × 100</div>
+      </div>
+    </div>
+
+    <!-- 示例对比与应用方法 -->
+    <div class="bottom">
+      <div class="example">
+        <h4>示例对比：绝对值可能误导</h4>
+        <p>10万阅读、100转发 vs 1000阅读、50转发。后者传播指数更高，更具裂变潜力。</p>
+        <div class="example-grid">
+          <div class="ex-item">
+            <h5>样本A</h5>
+            <div class="ex-num">阅读 100,000 · 转发 100</div>
+            <div class="bar"><span style="width: 18%;"></span></div>
+          </div>
+          <div class="ex-item">
+            <h5>样本B</h5>
+            <div class="ex-num">阅读 1,000 · 转发 50</div>
+            <div class="bar"><span style="width: 92%;"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="apply">
+        <h4>如何应用：Top-N + 标签交叉</h4>
+        <p>按“综合热度分”降序排序，挑选 Top-N 文章作为样本；结合内容标签（主题域、核心要素、形式、受众）做交叉分析，提炼可落地的选题方向与写作结构。</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

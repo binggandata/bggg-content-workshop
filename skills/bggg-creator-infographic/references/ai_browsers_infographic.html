@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五大 AI 浏览器横评 · 信息图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden; isolation: isolate;
+    }
+
+    /* 巨型装饰：品牌◆与背景文本 */
+    .container::before { /* 巨大◆标识 - 右下角背景层 */
+      content: '◆'; position: absolute; font-size: 420px; line-height: 1;
+      right: -50px; bottom: -120px; opacity: 0.06; z-index: 0; transform: rotate(-10deg);
+      pointer-events: none;
+    }
+    .container::after { /* AI 浏览器 巨型装饰文本 */
+      content: 'AI 浏览器'; position: absolute; font-size: 240px; font-weight: 900; letter-spacing: -4px;
+      color: rgba(99,102,241,0.06); top: -60px; left: -40px; z-index: 0; transform: rotate(-8deg);
+      pointer-events: none;
+    }
+
+    /* 头部 */
+    .header { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; }
+    .main-title { font-size: 66px; font-weight: 900; letter-spacing: -2px; line-height: 0.95; }
+    .subheadline { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; color: #334155; }
+    .subtitle { font-size: 12px; color: #64748b; }
+
+    /* 高亮卡片 */
+    .hl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .hl-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px);
+      background: rgba(248,250,252,0.72);
+    }
+    .hl-card .num { position: absolute; font-weight: 900; font-size: 110px; opacity: 0.08; right: -6px; top: -18px; }
+    .hl-title { font-size: 22px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .hl-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .hl-desc { font-size: 14px; line-height: 1.35; color: #475569; }
+    .hl-1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .hl-1 .hl-sub { color: #3b82f6; } .hl-1 .num { color: #3b82f6; }
+    .hl-2 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .hl-2 .hl-sub { color: #10b981; } .hl-2 .num { color: #10b981; }
+    .hl-3 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+    .hl-3 .hl-sub { color: #f59e0b; } .hl-3 .num { color: #f59e0b; }
+
+    /* 模块与网格 */
+    .two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .full-col { position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 22px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 140px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; color: #64748b; }
+    .module-body { font-size: 15px; line-height: 1.4; color: #334155; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.18), rgba(59,130,246,0.06)); }
+    .accent-violet { background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(168,85,247,0.06)); }
+    .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.18), rgba(100,116,139,0.06)); }
+    .accent-amber { background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(245,158,11,0.06)); }
+    .accent-indigo { background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(99,102,241,0.06)); }
+    .accent-emerald { background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(16,185,129,0.06)); }
+
+    /* 子块网格 */
+    .subgrid-auto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .subblock { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 12px; position: relative; overflow: hidden; }
+    .sub-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .sub-desc { font-size: 13px; line-height: 1.35; color: #475569; }
+
+    /* 场景推荐网格 */
+    .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; position: relative; z-index: 2; }
+    .scene-item { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 12px; position: relative; overflow: hidden; }
+    .scene-title { font-size: 18px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .scene-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+    .scene-desc { font-size: 13px; line-height: 1.35; color: #475569; }
+
+    /* 强调与标签 */
+    .em { color: #3b82f6; font-weight: 800; }
+    .muted { color: #64748b; }
+    .micro { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; text-align: right; position: relative; z-index: 2; }
+
+    /* 密度控制：确保单屏不滚动 */
+    .compact { padding: 16px; }
+
+    /* 代理能力排行条形展示 */
+    .rank-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px; }
+    .rank-item { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 10px; }
+    .rank-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .rank-name { font-size: 13px; font-weight: 800; color: #0f172a; }
+    .rank-note { font-size: 11px; color: #64748b; }
+    .rank-bar { height: 8px; border-radius: 999px; background: rgba(148,163,184,0.25); overflow: hidden; margin-top: 6px; }
+    .rank-fill { height: 100%; border-radius: 999px; }
+    .fill-comet { background: linear-gradient(90deg, rgba(16,185,129,0.9), rgba(16,185,129,0.6)); width: 92%; }
+    .fill-atlas { background: linear-gradient(90deg, rgba(59,130,246,0.9), rgba(59,130,246,0.6)); width: 72%; }
+    .fill-fellou { background: linear-gradient(90deg, rgba(168,85,247,0.9), rgba(168,85,247,0.6)); width: 64%; }
+    .fill-dia { background: linear-gradient(90deg, rgba(99,102,241,0.9), rgba(99,102,241,0.6)); width: 34%; }
+    .fill-arc { background: linear-gradient(90deg, rgba(245,158,11,0.9), rgba(245,158,11,0.6)); width: 0%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 头部标题 -->
+    <header class="header">
+      <div class="eyebrow">BROWSER REVIEW</div>
+      <div class="main-title">五大 AI 浏览器横评</div>
+      <div class="subheadline">Arc Max · Atlas · Comet · Fellou · Dia</div>
+      <div class="subtitle">范式 · 代理能力 · 体验 · 场景推荐（3:4 固定画布）</div>
+    </header>
+
+    <!-- 首行高亮改为三类范式：各一个模块 -->
+    <section class="hl">
+      <div class="hl-card hl-1">
+        <div class="num">01</div>
+        <div class="hl-title">AI 增强型</div>
+        <div class="hl-sub">AUGMENTED</div>
+        <div class="hl-desc"><span class="em">Arc Max</span>：传统浏览体验 + 轻量 AI 加持；摘要、标签整理、下载命名等提升效率且不扰人。</div>
+      </div>
+      <div class="hl-card hl-2">
+        <div class="num">02</div>
+        <div class="hl-title">AI 原生型</div>
+        <div class="hl-sub">AI-NATIVE</div>
+        <div class="hl-desc"><span class="em">Atlas</span> 以对话驱动浏览，<span class="em">Dia</span> 擅长跨页总结与写作辅助；可选记忆与早期 Agent。</div>
+      </div>
+      <div class="hl-card hl-3">
+        <div class="num">03</div>
+        <div class="hl-title">Agent 原生型</div>
+        <div class="hl-sub">AGENT-NATIVE</div>
+        <div class="hl-desc"><span class="em">Comet</span> 日常自动化最稳，语音/跨页点击执行；<span class="em">Fellou</span> 脚本化编排能力强但稳定性仍在提升。</div>
+      </div>
+    </section>
+
+    <!-- 产品速览：占据整行 -->
+    <section class="full-col">
+      <div class="module accent-blue compact">
+        <div class="m-num">04</div>
+        <div class="module-title">产品速览</div>
+        <div class="module-sub">PRODUCT SNAPSHOTS</div>
+        <div class="module-body">
+          <div class="subgrid-auto">
+            <div class="subblock">
+              <div class="sub-title">Arc Max</div>
+              <div class="sub-desc">Chromium 兼容、无痛上手；智能重命名、悬停摘要、下载命名等<span class="muted">润物细无声</span>的加持。</div>
+            </div>
+            <div class="subblock">
+              <div class="sub-title">OpenAI Atlas</div>
+              <div class="sub-desc">ChatGPT 原生：侧边栏对话、答案优先；可选浏览记忆与 Agent（早期、Plus/Pro 更完整）。</div>
+            </div>
+            <div class="subblock">
+              <div class="sub-title">Dia</div>
+              <div class="sub-desc">多标签页跨页总结与对比；可自定义 Skills；写作辅助更懂你的语气与偏好。</div>
+            </div>
+            <div class="subblock">
+              <div class="sub-title">Perplexity Comet</div>
+              <div class="sub-desc">内置副驾可跨页点击执行；语音指令与一键摘要；轻量级任务表现强，复杂表单偶有失误。</div>
+            </div>
+            <div class="subblock">
+              <div class="sub-title">Fellou</div>
+              <div class="sub-desc">主打脚本化自动化：批量抓取、自动填表、条件触发；更偏极客，文档与稳定性仍在打磨。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 场景推荐 -->
+    <section class="full-col">
+      <div class="module accent-indigo compact">
+        <div class="m-num">05</div>
+        <div class="module-title">应用场景推荐</div>
+        <div class="module-sub">SCENARIO GUIDE</div>
+        <div class="module-body">
+          <div class="scene-grid">
+            <div class="scene-item">
+              <div class="scene-title">阅读与知识整理</div>
+              <div class="scene-sub" style="color:#6366f1;">DIA</div>
+              <div class="scene-desc">多标签页一次总结与对比，几乎零学习成本，像研究助理替你减负。</div>
+            </div>
+            <div class="scene-item">
+              <div class="scene-title">日常小任务自动化</div>
+              <div class="scene-sub" style="color:#10b981;">COMET</div>
+              <div class="scene-desc">整理邮件、日历提醒、跨页查资料、语音控制等，减少手动点击。</div>
+            </div>
+            <div class="scene-item">
+              <div class="scene-title">深度自动化编排</div>
+              <div class="scene-sub" style="color:#a855f7;">FELLOU</div>
+              <div class="scene-desc">跨网站/应用脚本化执行，适合自动化发烧友；建议在沙盒环境试用。</div>
+            </div>
+            <div class="scene-item">
+              <div class="scene-title">ChatGPT 深度用户</div>
+              <div class="scene-sub" style="color:#3b82f6;">ATLAS</div>
+              <div class="scene-desc">把对话变成浏览主角；浏览记忆与 Agent（早期）提升贴合度与连贯性。</div>
+            </div>
+            <div class="scene-item">
+              <div class="scene-title">传统与智能兼顾</div>
+              <div class="scene-sub" style="color:#f59e0b;">ARC MAX</div>
+              <div class="scene-desc">经典浏览体验 + 轻量 AI 加持；摘要、标签整理、下载命名等提升效率且不扰人。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 代理能力排行（底部一行，更直观） -->
+    <section class="full-col">
+      <div class="module accent-emerald compact">
+        <div class="m-num">06</div>
+        <div class="module-title">代理能力排行</div>
+        <div class="module-sub">AGENT CAPABILITIES RANK</div>
+        <div class="module-body">
+          <div class="rank-bars">
+            <div class="rank-item">
+              <div class="rank-head">
+                <div class="rank-name">Comet</div>
+                <div class="rank-note">日常自动化最佳</div>
+              </div>
+              <div class="rank-bar"><div class="rank-fill fill-comet"></div></div>
+            </div>
+            <div class="rank-item">
+              <div class="rank-head">
+                <div class="rank-name">Atlas</div>
+                <div class="rank-note">潜力大但偏慢</div>
+              </div>
+              <div class="rank-bar"><div class="rank-fill fill-atlas"></div></div>
+            </div>
+            <div class="rank-item">
+              <div class="rank-head">
+                <div class="rank-name">Fellou</div>
+                <div class="rank-note">脚本强但不稳</div>
+              </div>
+              <div class="rank-bar"><div class="rank-fill fill-fellou"></div></div>
+            </div>
+            <div class="rank-item">
+              <div class="rank-head">
+                <div class="rank-name">Dia</div>
+                <div class="rank-note">整理为主</div>
+              </div>
+              <div class="rank-bar"><div class="rank-fill fill-dia"></div></div>
+            </div>
+            <div class="rank-item">
+              <div class="rank-head">
+                <div class="rank-name">Arc Max</div>
+                <div class="rank-note muted">不涉自动化</div>
+              </div>
+              <div class="rank-bar"><div class="rank-fill fill-arc"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部微标签，适当留白 -->
+    <div class="micro">by @作者名 · 2025</div>
+  </div>
+</body>
+</html>

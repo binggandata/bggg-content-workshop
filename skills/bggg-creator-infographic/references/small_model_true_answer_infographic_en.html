@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Small Models May Be the Real Answer for AI Deployment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f8fafc; color: #0f172a; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 900px; height: 1200px; aspect-ratio: 3/4; position: relative; background: #ffffff;
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    /* Large decoration: remove cookie, keep SMALL text */
+    .container::before { content: none; }
+    .container::after {
+      content: 'SMALL'; position: absolute; font-size: 250px; font-weight: 900;
+      color: rgba(37, 99, 235, 0.06); left: -10px; top: -40px; z-index: 0; transform: rotate(-6deg);
+    }
+
+    /* Header */
+    .header { text-align: left; padding: 6px 0 8px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px; }
+    .main-title { font-size: 58px; font-weight: 900; line-height: 1; letter-spacing: -1px; color: #0f172a; margin-bottom: 6px; }
+    .subtitle-en { font-size: 11px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* Value proposition */
+    .value-prop { position: relative; z-index: 2; border-radius: 16px; padding: 22px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(37,99,235,0.08) 48%, rgba(255,255,255,0.6) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .value-prop::before { content: 'WHY'; position: absolute; font-size: 200px; font-weight: 900; color: rgba(37,99,235,0.06); left: -10px; top: -40px; z-index: 0; }
+    .value-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .value-text { font-size: 15px; line-height: 1.45; color: #334155; }
+    .em { color: #2563eb; font-weight: 800; }
+    .tight { letter-spacing: -0.2px; }
+
+    /* Highlight cards */
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .hl-card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; backdrop-filter: blur(6px);
+      background: rgba(248,250,252,0.72);
+    }
+    .hl-card .num { position: absolute; font-weight: 900; font-size: 110px; opacity: 0.08; right: -6px; top: -18px; }
+    .hl-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .hl-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .hl-desc { font-size: 13px; line-height: 1.35; color: #475569; }
+    .hl-1 { background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(59,130,246,0.06)); }
+    .hl-1 .hl-sub { color: #3b82f6; } .hl-1 .num { color: #3b82f6; }
+    .hl-2 { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06)); }
+    .hl-2 .hl-sub { color: #10b981; } .hl-2 .num { color: #10b981; }
+    .hl-3 { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06)); }
+    .hl-3 .hl-sub { color: #f59e0b; } .hl-3 .num { color: #f59e0b; }
+
+    /* Modules and grids */
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; position: relative; z-index: 2; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+    .module { border-radius: 16px; padding: 20px; position: relative; overflow: hidden; background: rgba(255,255,255,0.66); backdrop-filter: blur(8px); }
+    .module .m-num { position: absolute; font-size: 140px; font-weight: 900; opacity: 0.06; right: -6px; top: -18px; }
+    .module-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #0f172a; }
+    .module-sub { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; color: #2563eb; }
+    .module-body { font-size: 14px; line-height: 1.45; color: #334155; }
+    .muted { color: #64748b; }
+    .accent-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+    .accent-slate { background: linear-gradient(135deg, rgba(100,116,139,0.15), rgba(100,116,139,0.05)); }
+    .accent-indigo { background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(99,102,241,0.06)); }
+
+    .badge-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .badge { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 8px 10px; font-size: 12px; color: #1f2937; }
+
+    /* Note / CTA */
+    .cta { border-radius: 16px; padding: 18px; background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(239,68,68,0.06)); position: relative; overflow: hidden; }
+    .cta::before { content: 'NOTE'; position: absolute; font-size: 180px; font-weight: 900; color: rgba(239,68,68,0.06); left: -10px; top: -40px; }
+    .cta h3 { font-size: 22px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .cta p { font-size: 14px; line-height: 1.4; color: #334155; }
+
+    /* Author floating badge */
+    .author-floating { position: absolute; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 999px; background: rgba(255,255,255,0.85); box-shadow: 0 12px 16px -6px rgba(0,0,0,0.15), 0 6px 8px -6px rgba(0,0,0,0.1); backdrop-filter: blur(8px); z-index: 20; }
+    .author-floating img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; }
+    .author-floating .author-text { font-size: 12px; color: #334155; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="eyebrow">ENGINEERING PRACTICE</div>
+      <h1 class="main-title">Small Models May Be the Real Answer for AI Deployment</h1>
+      <div class="subtitle-en">Small Models • Low Latency • High Throughput • Edge Ready</div>
+    </header>
+
+    <!-- Value proposition -->
+    <section class="value-prop">
+      <div class="value-title">Small Models: Reliable Worker for Light Tasks</div>
+      <div class="value-text">
+        Built for speed — <span class="em">low latency</span> & <span class="em">high throughput</span>.<br/>
+        Excels at: query rewrite, semantic boost, intent detect, shallow scoring, <span class="tight">embedding recall</span>.<br/>
+        Outcome: better ranking & recall.
+      </div>
+    </section>
+
+    <!-- Highlights -->
+    <section class="highlights">
+      <div class="hl-card hl-1">
+        <div class="num">01</div>
+        <div class="hl-title">Low Latency & High Throughput</div>
+        <div class="hl-sub">MS MATTERS</div>
+        <div class="hl-desc">Every ms matters. Parallel, pipelined inference at scale.</div>
+      </div>
+      <div class="hl-card hl-2">
+        <div class="num">02</div>
+        <div class="hl-title">Engineering Value</div>
+        <div class="hl-sub">WORKHORSE</div>
+        <div class="hl-desc">0.6B scale; low memory & power. Handles query×item concurrency.</div>
+      </div>
+      <div class="hl-card hl-3">
+        <div class="num">03</div>
+        <div class="hl-title">Edge & Privacy</div>
+        <div class="hl-sub">EDGE READY</div>
+        <div class="hl-desc">On-device friendly. Private by default. Local inference + tools.</div>
+      </div>
+    </section>
+
+    <!-- Positioning and engineering considerations -->
+    <section class="grid-2">
+      <div class="module accent-blue">
+        <div class="m-num">04</div>
+        <div class="module-title">Positioning of Small Models</div>
+        <div class="module-sub">POSITIONING</div>
+        <div class="module-body">
+          Not for long chat. Built for lightweight main-pipeline tasks:
+          <div class="badge-row">
+            <div class="badge">Query rewriting</div>
+            <div class="badge">Semantic enhancement</div>
+            <div class="badge">Intent detection</div>
+            <div class="badge">Shallow scoring</div>
+            <div class="badge">Embedding recall</div>
+            <div class="badge">Content pre-filtering</div>
+          </div>
+        </div>
+      </div>
+      <div class="module accent-slate">
+        <div class="m-num">05</div>
+        <div class="module-title">Engineering Value in Practice</div>
+        <div class="module-sub">ENGINEERING VALUE</div>
+        <div class="module-body">
+          Massive parallel inference at candidate level. Lower memory/compute/power.
+          Latency ↓, throughput ↑.
+        </div>
+      </div>
+    </section>
+
+    <!-- Collaboration paradigm and distillation -->
+    <section class="grid-2">
+      <div class="module accent-indigo">
+        <div class="m-num">06</div>
+        <div class="module-title">Division of Labor in the Agent Era</div>
+        <div class="module-sub">MULTI-MODEL ORCHESTRATION</div>
+        <div class="module-body">
+          Small: routing, classification, pre-filter, compliance. Large: deep reasoning.
+          Pipelines win.
+        </div>
+      </div>
+      <div class="module accent-blue">
+        <div class="m-num">07</div>
+        <div class="module-title">Fine-tuning & Distillation</div>
+        <div class="module-sub">FINETUNE & DISTILL</div>
+        <div class="module-body">
+          LLM-generated data → targeted fine-tune. Near-LLM quality in verticals;
+          >10× cheaper inference.
+        </div>
+      </div>
+    </section>
+
+    <!-- Limitations and selection guidelines -->
+    <section class="grid-2">
+      <div class="module accent-slate">
+        <div class="m-num">08</div>
+        <div class="module-title">Limitations & Trade-offs</div>
+        <div class="module-sub">LIMITATIONS</div>
+        <div class="module-body">
+          • Weaker at complex reasoning & long context; higher hallucination risk.<br/>
+          • High-stakes tasks need larger models as fallback.
+        </div>
+      </div>
+      <div class="module accent-indigo" style="position: relative;">
+        <div class="m-num">09</div>
+        <div class="module-title">Selection Guidelines</div>
+        <div class="module-sub">DECISION GUIDELINES</div>
+        <div class="module-body">
+          Balance: <span class="em">scenario → cost → performance</span>. Use small when sufficient; fallback to LLMs.
+          Edge/privacy → on-device.
+        </div>
+      </div>
+    </section>
+
+    <!-- Author floating badge -->
+    <div class="author-floating" aria-label="Author information">
+      <img src="avatar.jpg" alt="Author avatar" />
+      <div class="author-text">by X @作者名</div>
+    </div>
+  </div>
+</body>
+</html>

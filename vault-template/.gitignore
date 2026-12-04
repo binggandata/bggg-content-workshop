@@ -1,0 +1,5 @@
+.DS_Store
+.env
+*.env
+.trash/
+00_Dashboard/_workbench/_chat/
