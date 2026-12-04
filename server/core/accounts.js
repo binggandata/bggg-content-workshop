@@ -176,3 +176,40 @@ export function stylePrompt(acc, counts, receiptRel) {
   L.push(`做完写一份回执到 ${receiptRel}，frontmatter 有 module: init-account、status（done/partial/failed）、outputs（改过的文件）、needs_user，正文一两句总结蒸馏出了什么。`);
   return L.join("\n");
 }
+
+// ---------- 用链接当素材：一批公众号、小红书、知乎、网页链接，后台让 Agent 抓成 Markdown ----------
+const LINK_RE = /https?:\/\/[^\s<>"'）)」』，。；]+/g;
+export function extractLinks(text) {
+  return [...new Set((String(text || "").match(LINK_RE) || []).map((u) => u.replace(/[.,;:!?]+$/, "")))].slice(0, 100);
+}
+
+export function materialDir(accDir, kind, author) {
+  return kind === "inspiration" ? `${accDir}/${INSPIRATION_DIR}/${materialFileName(author || "未署名").replace(/\.md$/, "")}` : `${accDir}/${OWN_DIR}`;
+}
+
+// 链接先记进素材目录的 _links.md（抓完由 Agent 打勾），这样抓到一半断了也知道还剩哪些
+export function saveLinkQueue(base, dirRel, links) {
+  const f = path.join(base, dirRel, "_links.md");
+  const old = readText(f) || "# 待抓取的链接\n\n工作台交给写作 Agent 抓成 Markdown，抓好的打勾，抓不了的写原因。\n";
+  const have = new Set(extractLinks(old));
+  const add = links.filter((u) => !have.has(u));
+  if (add.length) writeText(f, `${old.trimEnd()}\n${add.map((u) => `- [ ] ${u}`).join("\n")}\n`);
+  return { file: `${dirRel}/_links.md`, added: add.length };
+}
+
+export function linkPrompt({ dirRel, kind, links, queueRel }) {
+  return [
+    `把下面 ${links.length} 个链接逐个抓成 Markdown，存进 ${dirRel}/（一篇一个 .md，文件名用文章标题；开头写上标题、作者、发布时间、原链接）。这些是${kind === "inspiration" ? "喜欢的作者的文章，用来学写法" : "这个号自己写过的文章，用来定口吻"}。`,
+    "",
+    ...links.map((u) => `- ${u}`),
+    "",
+    "怎么抓：",
+    "- 这台电脑上装了 wechat-article-to-markdown、baoyu-url-to-markdown 这类转 Markdown 的 skill 就优先用它们。",
+    "- 公众号文章（mp.weixin.qq.com）：先用手机浏览器的 User-Agent 直接请求页面取正文；遇到要验证的，用浏览器打开（bggg-creator-research 的 CDP 方式）。",
+    "- 小红书、抖音、微博、知乎等要登录的平台：用 bggg-creator-research 的 CDP 方式在用户已登录的浏览器里打开，按它 references/site-patterns/ 下对应站点的做法取正文；图片笔记只取文字，视频取标题和简介。",
+    "- 其他网页：直接取正文，去掉导航、广告、推荐阅读。",
+    "- 只存正文，不要改写、不要总结。",
+    `抓好一篇就在 ${queueRel} 里把那一行的 [ ] 改成 [x]；抓不了的（要付费、被删、反爬）改成 [!] 并在行尾写原因，接着抓下一个，不要停下来问。`,
+    "最后用一两句话说抓到了几篇、哪些没抓到。",
+  ].join("\n");
+}

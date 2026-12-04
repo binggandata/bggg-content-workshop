@@ -55,6 +55,7 @@
       "risks": [],
       "namePatterns": [
         "hyperframes",
+        "hyperframes-",
         "embedded-captions",
         "faceless-explainer",
         "general-video",
@@ -4355,7 +4356,8 @@
       "deps": [],
       "risks": [],
       "namePatterns": [
-        "video-editing"
+        "video-editing",
+        "video-editing-skill"
       ],
       "picks": [],
       "source": [

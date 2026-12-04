@@ -89,3 +89,18 @@ test("蒸馏提示词：有自己的文章以它定口吻；只有参考文章�
   const insp = stylePrompt(acc, { own: 0, inspiration: 2, authors: [{ name: "甲", count: 2 }] }, "r.md");
   assert.match(insp, /还没有自己的文章/);
 });
+
+import { extractLinks, saveLinkQueue, linkPrompt, materialDir } from "../server/core/accounts.js";
+
+test("链接素材：认出一批链接、去重、记进 _links.md 不重复追加", () => {
+  const t = "看这几篇：https://mp.weixin.qq.com/s/abc123，还有\nhttps://www.xiaohongshu.com/explore/xyz?x=1 和 https://mp.weixin.qq.com/s/abc123。";
+  assert.deepEqual(extractLinks(t), ["https://mp.weixin.qq.com/s/abc123", "https://www.xiaohongshu.com/explore/xyz?x=1"]);
+  const base = tmp();
+  const dir = materialDir("01_Accounts/Lab", "inspiration", "某作者");
+  assert.equal(dir, "01_Accounts/Lab/_inspiration/某作者");
+  assert.equal(saveLinkQueue(base, dir, extractLinks(t)).added, 2);
+  assert.equal(saveLinkQueue(base, dir, ["https://mp.weixin.qq.com/s/abc123", "https://a.com/n"]).added, 1);
+  assert.match(fs.readFileSync(path.join(base, dir, "_links.md"), "utf8"), /- \[ \] https:\/\/a\.com\/n/);
+  const p = linkPrompt({ dirRel: dir, kind: "inspiration", links: ["https://a.com/n"], queueRel: `${dir}/_links.md` });
+  assert.match(p, /只存正文/); assert.match(p, /\[!\]/);
+});

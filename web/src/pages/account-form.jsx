@@ -65,6 +65,8 @@ export function StyleBox({ acc, onChange, intro }) {
   const [kind, setKind] = useState("own");
   const [author, setAuthor] = useState("");
   const [text, setText] = useState("");
+  const [distill, setDistill] = useState(true);
+  const links = [...new Set(text.match(/https?:\/\/[^\s<>"'）)」』，。；]+/g) || [])];
   const [m, setM] = useState(acc.materials || { own: acc.refs || 0, inspiration: 0, authors: [] });
   const save = (files) => {
     if (kind === "inspiration" && !author.trim()) return toast("先写上作者名，同一个作者的文章放在一起", "err");
@@ -75,6 +77,13 @@ export function StyleBox({ acc, onChange, intro }) {
       .catch(fail).finally(() => setBusy(false));
   };
   const upload = (fl) => { const list = [...(fl || [])].filter((x) => /\.(md|txt|html?)$/i.test(x.name)); if (!list.length) return toast("只收 .md、.txt、.html 文件", "err"); save(list); };
+  const fetchLinks = () => {
+    if (kind === "inspiration" && !author.trim()) return toast("先写上作者名，同一个作者的文章放在一起", "err");
+    setBusy(true);
+    post("/api/account/links", { account: acc.id, kind, author, text, distill })
+      .then((r) => { toast(`${r.links} 个链接交给 Agent 在后台抓了${distill ? "，抓完接着蒸馏" : ""}。进度看 ${r.queue}`); setText(""); onChange?.(); })
+      .catch(fail).finally(() => setBusy(false));
+  };
   const gen = () => post("/api/account/style", { account: acc.id }).then(() => toast("在后台蒸馏了，几分钟后回来看 _style-guide.md 和 CLAUDE.md")).catch(fail);
   const total = m.own + m.inspiration;
   return (
@@ -88,9 +97,12 @@ export function StyleBox({ acc, onChange, intro }) {
       <p class="muted small">{kind === "own" ? "定这个号的口吻：人设、语气、用词都以它为准。越多越准，最好 10 篇以上。" : "只学写法：结构、开头、节奏、标题。不会照搬原文，也不会让这个号冒充他说话。文章只存在你自己的写作库里。"}</p>
       {kind === "inspiration" && <input class="input input-sm" placeholder="作者名（同一个作者的放一起）" value={author} onInput={(e) => setAuthor(e.target.value)} />}
       <label class="small"><input type="file" multiple accept=".md,.txt,.html,.htm" disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} /> 选文件（可以一次选很多篇）</label>
-      <textarea class="input" rows={4} placeholder="或者直接把一篇文章粘贴到这里" value={text} onInput={(e) => setText(e.target.value)} />
+      <textarea class="input" rows={4} placeholder="粘贴一篇文章，或者一批链接（公众号、小红书、知乎、网页都行，一行一个）" value={text} onInput={(e) => setText(e.target.value)} />
       <div class="row gap8 wrap">
-        <Btn small disabled={busy || !text.trim()} onClick={() => save(null)}>存这篇</Btn>
+        {links.length ? <>
+          <Btn small kind="pri" disabled={busy} onClick={fetchLinks}>抓取这 {links.length} 个链接</Btn>
+          <label class="small"><input type="checkbox" checked={distill} onChange={(e) => setDistill(e.target.checked)} /> 抓完直接蒸馏</label>
+        </> : <Btn small disabled={busy || !text.trim()} onClick={() => save(null)}>存这篇</Btn>}
         <Btn small kind="pri" disabled={!total} onClick={gen}>{acc.styleReady ? "重新蒸馏风格指南" : "蒸馏成人设和风格指南"}</Btn>
         {!total && <span class="muted small">两样都没有的话，先在 01_Accounts/{acc.id}/CLAUDE.md 里写清人格和语气。</span>}
       </div>

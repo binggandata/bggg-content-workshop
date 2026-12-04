@@ -12,7 +12,7 @@ import { deniedPath } from "./core/deny";
 import { routeIntent, classifyPrompt, parseClassify, titlePrompt, parseTitle, guessTitle, matchProject, PAGES } from "./core/route";
 import { countDoc, calibrate, RULES as WORD_RULES } from "./core/wordcount";
 import { defaultVaultPath, isVault, initVault, linkSkills, updateAccountMap } from "./core/vault";
-import { createAccount, updateAccount, referenceCount, materialCounts, saveMaterials, stylePrompt, validAccountId } from "./core/accounts";
+import { createAccount, updateAccount, referenceCount, materialCounts, saveMaterials, stylePrompt, validAccountId, extractLinks, materialDir, saveLinkQueue, linkPrompt } from "./core/accounts";
 import * as hub from "./core/skillhub";
 
 // ---------- 启动参数 ----------
@@ -527,6 +527,32 @@ route("POST /api/account/reference", (q, b) => {
   need(saved.length, "没有内容");
   host.dirty(true);
   return { ok: true, saved, refs: referenceCount(base, acc.id), ...materialCounts(base, acc.id) };
+});
+// 一批链接当素材：记进 _links.md，后台让 Agent 用 skill 抓成 Markdown；distill=true 抓完接着蒸馏
+route("POST /api/account/links", (q, b) => {
+  leader();
+  const acc = host.store.account(b.account); need(acc, "没有这个账号");
+  const kind = b.kind === "inspiration" ? "inspiration" : "own";
+  if (kind === "inspiration") need(String(b.author || "").trim(), "先写上作者名");
+  const links = extractLinks(b.text); need(links.length, "没找到链接");
+  const dirRel = materialDir(acc.dir, kind, b.author);
+  const queue = saveLinkQueue(base, dirRel, links);
+  const [provider, ...rest] = String(host.aiConfig().default?.model || "claude/opus").split("/");
+  const module = { id: "fetch-materials", name: `抓取素材链接（${acc.name}）` };
+  const stamp = runStamp();
+  const receipt = `${runsDir(null)}/${stamp}-${module.id}.receipt.md`;
+  let prompt = linkPrompt({ dirRel, kind, links, queueRel: queue.file });
+  if (b.distill) {
+    // 抓完以后素材会多出这一批：按「抓完后的数量」写蒸馏要求，实际以目录里的文件为准
+    const c = materialCounts(base, acc.id), name = dirRel.split("/").pop();
+    const after = kind === "own" ? { ...c, own: c.own + links.length }
+      : { ...c, inspiration: c.inspiration + links.length, authors: [...c.authors.filter((a) => a.name !== name), { name, count: (c.authors.find((a) => a.name === name)?.count || 0) + links.length }] };
+    prompt += "\n\n## 抓完以后接着做\n\n" + stylePrompt(acc, after, receipt) + "\n（素材数量以抓完后目录里的实际文件为准，没抓到的不算。）";
+  } else prompt += `\n\n做完写一份回执到 ${receipt}，frontmatter 有 module: ${module.id}、status（done/partial/failed）、outputs（新存的文件）、needs_user（没抓到、需要用户自己处理的链接），正文一两句总结。`;
+  const run = host.runner.start({ project: null, module, provider, model: rest.join("/"), prompt, skill: "bggg-creator-research", stamp });
+  need(run, "没启动起来，看一眼「设置 → 我 → 本机命令行」");
+  host.dirty(true);
+  return { ok: true, links: links.length, added: queue.added, queue: queue.file, run: run.id };
 });
 // 生成风格指南：后台跑 init-account skill，自己的文章定口吻，喜欢的作者只学写法
 route("POST /api/account/style", (q, b) => {
